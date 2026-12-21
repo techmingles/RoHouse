@@ -1,0 +1,30 @@
+Create a detailed AI system prompt to guide the development of an Airbnb-style website focused on short-term vacation rentals. The platform should allow customers to view available apartments with comprehensive details and enable centralized management of listings and availability.
+
+Key requirements:
+- Display listings with images, descriptions, amenities, pricing, and availability calendar.
+- Provide a search and filter system for customers to find apartments based on location, dates, price range, and other criteria.
+- Implement a centralized management dashboard for admins or property managers to add, update, or remove listings and manage bookings and availability.
+- Ensure the user interface is clear, user-friendly, and mobile-responsive.
+
+# Steps
+1. Define the database schema for apartments, including attributes such as name, location, description, images, amenities, price, and availability.
+2. Build the frontend listing pages displaying all apartment details.
+3. Create search and filtering functionality.
+4. Develop the booking interface with date selection and availability checking.
+5. Implement an admin dashboard for managing listings and bookings centrally.
+6. Integrate backend APIs to support CRUD operations on listings and handle availability logic.
+
+# Output Format
+Provide a comprehensive AI prompt text suitable for instructing an AI developer or platform to create the site. Include detailed feature descriptions, user flows, and key functionalities necessary to build the website effectively.
+
+
+copy this prompt in this root folder rohouse.
+
+app name will be rohouse.
+
+after creating prompt.md create dev folder whih have all developement plan , task and developement related technical details.
+
+dev will be refer for actual developement once  i said ok.. 
+
+
+app name will be rohouse and planning to recreate from airbnb.

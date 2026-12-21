@@ -1,0 +1,17 @@
+node_modules
+.next
+lib/generated
+out
+build
+coverage
+playwright-report
+test-results
+package-lock.json
+pnpm-lock.yaml
+AGENTS.md
+public/uploads
+dev-mail
+dev
+prompt.md
+rohouse.md.txt
+AGENTS.md

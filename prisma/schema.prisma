@@ -1,0 +1,393 @@
+// RoHouse — Prisma schema
+// PostgreSQL 16 · India-first: INR in integer paise, calendar DATE stays, timestamps timestamptz.
+// Constraints that Prisma cannot express (EXCLUDE USING gist for no-overlap,
+// partial unique index for one cover image) live in a hand-written migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  GUEST
+  OWNER
+  MANAGER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum ListingStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("listing_status")
+}
+
+enum PropertyType {
+  APARTMENT
+  STUDIO
+  VILLA
+  HOUSE
+  ROOM
+  LOFT
+
+  @@map("property_type")
+}
+
+enum BlockReason {
+  BLOCK
+  MAINTENANCE
+  OWNER_STAY
+
+  @@map("block_reason")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+
+  @@map("booking_status")
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+  PARTIALLY_REFUNDED
+  FAILED
+
+  @@map("payment_status")
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+  MANUAL
+
+  @@map("payment_provider")
+}
+
+enum CancellationPolicy {
+  FLEXIBLE
+  MODERATE
+  STRICT
+
+  @@map("cancellation_policy")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Users
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String?  @map("password_hash")
+  role         UserRole @default(GUEST)
+  avatarUrl    String?  @map("avatar_url")
+  /// E.164 Indian mobile, e.g. +919876543210
+  phone        String?
+  timezone     String   @default("Asia/Kolkata")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  managedListings        Listing[]              @relation("ManagedListings")
+  bookings               Booking[]
+  reviews                Review[]
+  auditLogs              AuditLog[]
+  assistantConversations AssistantConversation[]
+
+  @@index([role])
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Listings
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Listing {
+  id                 String             @id @default(uuid()) @db.Uuid
+  slug               String             @unique
+  title              String
+  description        String
+  propertyType       PropertyType       @map("property_type")
+  status             ListingStatus      @default(DRAFT)
+  managerId          String?            @map("manager_id") @db.Uuid
+  isFeatured         Boolean            @default(false) @map("is_featured")
+  /// Hidden publicly until a booking is confirmed
+  addressLine        String?            @map("address_line")
+  city               String
+  region             String?
+  country            String             @default("IN") @db.Char(2)
+  postalCode         String?            @map("postal_code")
+  neighborhood       String?
+  latitude           Decimal?           @db.Decimal(9, 6)
+  longitude          Decimal?           @db.Decimal(9, 6)
+  maxGuests          Int                @map("max_guests")
+  bedrooms           Int                @default(1)
+  beds               Int                @default(1)
+  bathrooms          Decimal            @default(1) @db.Decimal(3, 1)
+  basePricePaise     Int                @map("base_price_paise")
+  cleaningFeePaise   Int                @default(0) @map("cleaning_fee_paise")
+  extraGuestFeePaise Int                @default(0) @map("extra_guest_fee_paise")
+  includedGuests     Int                @default(2) @map("included_guests")
+  currency           String             @default("INR") @db.Char(3)
+  weeklyDiscountPct  Int                @default(0) @map("weekly_discount_pct")
+  monthlyDiscountPct Int                @default(0) @map("monthly_discount_pct")
+  minNights          Int                @default(1) @map("min_nights")
+  maxNights          Int                @default(365) @map("max_nights")
+  advanceNoticeDays  Int                @default(1) @map("advance_notice_days")
+  checkInTime        String             @default("13:00") @map("check_in_time")
+  checkOutTime       String             @default("11:00") @map("check_out_time")
+  instantBook        Boolean            @default(false) @map("instant_book")
+  cancellationPolicy CancellationPolicy @default(MODERATE) @map("cancellation_policy")
+  ratingAvg          Decimal?           @map("rating_avg") @db.Decimal(2, 1)
+  reviewCount        Int                @default(0) @map("review_count")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  manager   User?             @relation("ManagedListings", fields: [managerId], references: [id], onDelete: SetNull)
+  images    ListingImage[]
+  amenities ListingAmenity[]
+  blocks    ListingBlock[]
+  bookings  Booking[]
+  overrides PriceOverride[]
+  reviews   Review[]
+
+  @@index([status, city])
+  @@index([status, basePricePaise])
+  @@index([status, propertyType])
+  @@index([status, bedrooms])
+  @@index([status, bathrooms])
+  @@index([status, maxGuests])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([managerId])
+  @@index([isFeatured])
+  @@map("listings")
+}
+
+model ListingImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  url       String
+  alt       String?
+  width     Int?
+  height    Int?
+  position  Int      @default(0)
+  isCover   Boolean  @default(false) @map("is_cover")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, position])
+  @@map("listing_images")
+}
+
+model Amenity {
+  id       Int    @id @default(autoincrement())
+  key      String @unique
+  label    String
+  icon     String
+  category String @default("essentials")
+
+  listings ListingAmenity[]
+
+  @@map("amenities")
+}
+
+model ListingAmenity {
+  listingId String @map("listing_id") @db.Uuid
+  amenityId Int    @map("amenity_id")
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, amenityId])
+  @@index([amenityId, listingId])
+  @@map("listing_amenities")
+}
+
+model ListingBlock {
+  id        String      @id @default(uuid()) @db.Uuid
+  listingId String      @map("listing_id") @db.Uuid
+  /// Inclusive start date (YYYY-MM-DD)
+  startDate DateTime    @map("start_date") @db.Date
+  /// Exclusive end date (YYYY-MM-DD)
+  endDate   DateTime    @map("end_date") @db.Date
+  reason    BlockReason @default(BLOCK)
+  note      String?
+  createdBy String?     @map("created_by") @db.Uuid
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, startDate, endDate])
+  @@map("listing_blocks")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Bookings & pricing
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Booking {
+  id                  String            @id @default(uuid()) @db.Uuid
+  reference           String            @unique
+  listingId           String            @map("listing_id") @db.Uuid
+  guestId             String?           @map("guest_id") @db.Uuid
+  guestName           String            @map("guest_name")
+  /// Stored lowercased
+  guestEmail          String            @map("guest_email")
+  /// E.164 Indian mobile
+  guestPhone          String?           @map("guest_phone")
+  checkIn             DateTime          @map("check_in") @db.Date
+  checkOut            DateTime          @map("check_out") @db.Date
+  nights              Int
+  adults              Int               @default(1)
+  children            Int               @default(0)
+  infants             Int               @default(0)
+  nightlyTotalPaise   Int               @map("nightly_total_paise")
+  cleaningFeePaise    Int               @map("cleaning_fee_paise")
+  extraGuestFeePaise  Int               @default(0) @map("extra_guest_fee_paise")
+  serviceFeePaise     Int               @map("service_fee_paise")
+  taxPaise            Int               @default(0) @map("tax_paise")
+  totalPaise          Int               @map("total_paise")
+  currency            String            @default("INR") @db.Char(3)
+  status              BookingStatus     @default(PENDING)
+  paymentStatus       PaymentStatus     @default(UNPAID) @map("payment_status")
+  paymentProvider     PaymentProvider   @default(RAZORPAY) @map("payment_provider")
+  paymentOrderId      String?           @map("payment_order_id")
+  paymentId           String?           @map("payment_id")
+  notes               String?
+  source              String            @default("WEB")
+  expiresAt           DateTime?         @map("expires_at") @db.Timestamptz(3)
+  cancelledAt         DateTime?         @map("cancelled_at") @db.Timestamptz(3)
+  cancellationReason  String?           @map("cancellation_reason")
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  listing Listing  @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  guest   User?    @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  review  Review?
+
+  @@index([listingId, checkIn, checkOut])
+  @@index([status, expiresAt])
+  @@index([guestEmail])
+  @@index([paymentOrderId])
+  @@map("bookings")
+}
+
+model PaymentWebhookEvent {
+  id               String   @id @default(uuid()) @db.Uuid
+  /// Razorpay event id (body.id, x-razorpay-event-id header, or body hash fallback)
+  eventId          String   @unique @map("event_id")
+  eventType        String   @map("event_type")
+  bookingReference String?  @map("booking_reference")
+  /// PROCESSED | IGNORED | DUPLICATE | FLAGGED_AMOUNT_MISMATCH | FLAGGED_REVIEW
+  status           String   @default("PROCESSED")
+  detail           String?
+  payload          Json?
+  receivedAt       DateTime @default(now()) @map("received_at") @db.Timestamptz(3)
+
+  @@index([bookingReference])
+  @@index([receivedAt(sort: Desc)])
+  @@map("payment_webhook_events")
+}
+
+model PriceOverride {
+  id                String   @id @default(uuid()) @db.Uuid
+  listingId         String   @map("listing_id") @db.Uuid
+  startDate         DateTime @map("start_date") @db.Date
+  endDate           DateTime @map("end_date") @db.Date
+  nightlyPricePaise Int      @map("nightly_price_paise")
+  minNights         Int?     @map("min_nights")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, startDate, endDate])
+  @@map("price_overrides")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Reviews (v1.1 — table created now)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Review {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookingId String   @unique @map("booking_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  guestId   String?  @map("guest_id") @db.Uuid
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  guest   User?   @relation(fields: [guestId], references: [id], onDelete: SetNull)
+
+  @@index([listingId])
+  @@map("reviews")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Audit & assistant logs
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id") @db.Uuid
+  metadata  Json?
+  ip        String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model AssistantConversation {
+  id         String   @id @default(uuid()) @db.Uuid
+  sessionKey String   @map("session_key")
+  userId     String?  @map("user_id") @db.Uuid
+  channel    String   @default("WEB")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages AssistantMessage[]
+
+  @@index([sessionKey])
+  @@map("assistant_conversations")
+}
+
+model AssistantMessage {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  role           String
+  content        String
+  toolName       String?  @map("tool_name")
+  toolArgs       Json?    @map("tool_args")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  conversation AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("assistant_messages")
+}
