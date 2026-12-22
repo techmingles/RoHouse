@@ -13,8 +13,8 @@
 | 2     | Public shell & listings                                                    | ✅ Done |
 | 3     | Search & filters                                                           | ✅ Done |
 | 4     | Booking engine + Razorpay                                                  | ✅ Done |
-| 5     | Admin auth & listings CRUD                                                 | ⏳ Next |
-| 6     | Admin bookings & calendar                                                  | ⏳      |
+| 5     | Admin auth & listings CRUD                                                 | ✅ Done |
+| 6     | Admin bookings & calendar                                                  | ⏳ Next |
 | 7     | AI booking assistant (local Ollama model)                                  | ⏳      |
 | 8     | Polish & hardening                                                         | ⏳      |
 | 9     | Tests & deployment                                                         | ⏳      |
@@ -115,7 +115,11 @@ Printed by `npm run db:seed`, which also creates 14 curated listings (12 publish
 | GUEST   | `guest@rohouse.test`   | `Guest123!`   |
 | GUEST   | `priya@rohouse.test`   | `Guest123!`   |
 
-> These are local demo accounts only — never run the seed against production.
+> These are local demo accounts only - never run the seed against production.
+
+## Admin console
+
+Sign in at `/admin/login` with an ADMIN or MANAGER account (`admin@rohouse.test` / `manager@rohouse.test`); OWNER and GUEST accounts are rejected for the admin console. Sessions are JWTs with an 8-hour lifetime, and failed sign-ins are rate limited (10 attempts per 10 minutes per IP). The console lives under `/admin` (dashboard, listings table, 8-step listing wizard, preview, plus Bookings / Calendar / Guests / Settings placeholders for Phase 6). Listing photos uploaded in the wizard are written to `public/uploads/listings/<listingId>/` (`STORAGE_DRIVER=local`, the only driver implemented) and served through the `/uploads/[...path]` route handler - Next.js only serves `public/` files that existed at build time, so runtime uploads must go through that route. Every admin mutation writes an `audit_logs` row in the same transaction.
 
 ## Project structure
 
