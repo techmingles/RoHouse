@@ -39,7 +39,10 @@ config({ quiet: true });
 const connectionString =
   process.env.DATABASE_URL ??
   "postgresql://rohouse:rohouse@localhost:5432/rohouse?schema=public";
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+// Session timezone UTC matches @prisma/adapter-pg's UTC datetime encoding.
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString, options: "-c timezone=UTC" }),
+});
 
 const DAY_MS = 86_400_000;
 

@@ -36,7 +36,10 @@ export interface PaymentProvider {
     signature: string;
   }): boolean;
   verifyWebhookSignature(rawBody: string, signature: string | null): boolean;
-  parseWebhook(rawBody: string, eventIdHeader?: string | null): RazorpayWebhookEvent | null;
+  parseWebhook(
+    rawBody: string,
+    eventIdHeader?: string | null,
+  ): RazorpayWebhookEvent | null;
 }
 
 export function getPaymentProvider(): PaymentProvider {

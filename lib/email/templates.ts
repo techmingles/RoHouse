@@ -136,7 +136,10 @@ export function bookingConfirmedEmail(
     },
     { label: "Area", value: data.area },
     ...(data.address ? [{ label: "Address", value: data.address }] : []),
-    { label: "Cancellation policy", value: `${data.policyLabel} — ${data.policySummary}` },
+    {
+      label: "Cancellation policy",
+      value: `${data.policyLabel} — ${data.policySummary}`,
+    },
   ];
   return {
     subject: `Booking confirmed ${data.reference} — ${data.listingTitle}`,

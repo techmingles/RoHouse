@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { APP_NAME } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { RoofGlyph } from "@/components/brand/roof-glyph";
@@ -12,10 +12,47 @@ export type SiteHeaderVariant = "overlay" | "solid";
 
 const navLinks = [
   { label: "Stays", href: "/search" },
+  { label: "Trips", href: "/trips/lookup" },
   { label: "How it works", href: "/how-it-works" },
 ];
 
+/**
+ * `usePathname()` resolves at build time on static routes, but suspends on
+ * dynamic routes without generateStaticParams (e.g. /booking/[reference]).
+ * The Suspense boundary lets those routes prerender the shell and stream the
+ * header in at request time.
+ */
 export function SiteHeader({ variant }: { variant?: SiteHeaderVariant }) {
+  const overlay = variant === "overlay";
+  const pos = overlay ? "absolute" : "sticky top-0";
+  return (
+    <Suspense
+      fallback={
+        <header
+          className={`right-0 left-0 z-50 w-full border-b backdrop-blur-sm ${pos} ${
+            overlay ? "border-white/20 bg-transparent" : "border-border bg-card/90"
+          }`}
+        >
+          <div className="container-page flex h-16 items-center justify-between gap-4">
+            <Link
+              href="/"
+              className={`flex items-center gap-2 font-display text-xl tracking-tight ${
+                overlay ? "text-white" : "text-foreground"
+              }`}
+            >
+              <RoofGlyph className="size-5" aria-hidden />
+              {APP_NAME}
+            </Link>
+          </div>
+        </header>
+      }
+    >
+      <SiteHeaderContent variant={variant} />
+    </Suspense>
+  );
+}
+
+function SiteHeaderContent({ variant }: { variant?: SiteHeaderVariant }) {
   const pathname = usePathname();
   const resolved = variant ?? (pathname === "/" ? "overlay" : "solid");
   const overlay = resolved === "overlay";

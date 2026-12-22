@@ -16,10 +16,7 @@ import {
   type StayQuoteOk,
 } from "@/lib/booking-quote";
 import { evaluateCancellation, policyDetails } from "@/lib/booking-policy";
-import {
-  PENDING_HOLD_MINUTES,
-  type CancellationPolicyKey,
-} from "@/lib/constants";
+import { PENDING_HOLD_MINUTES, type CancellationPolicyKey } from "@/lib/constants";
 import { buildBookingIcs } from "@/lib/ics";
 import { getPaymentProvider, type PaymentOrderInput } from "@/lib/payments";
 import {
@@ -211,10 +208,7 @@ function toQuoteOverrides(rows: RawOverride[]): QuoteOverride[] {
   }));
 }
 
-function listingArea(listing: {
-  neighborhood: string | null;
-  city: string;
-}): string {
+function listingArea(listing: { neighborhood: string | null; city: string }): string {
   return [listing.neighborhood, listing.city].filter(Boolean).join(", ");
 }
 
@@ -350,9 +344,7 @@ function mapStayQuoteResult(
     message: result.message,
     details: {
       reason: result.reason,
-      ...(result.alternatives.length > 0
-        ? { alternatives: result.alternatives }
-        : {}),
+      ...(result.alternatives.length > 0 ? { alternatives: result.alternatives } : {}),
     },
   };
 }
@@ -404,17 +396,15 @@ export async function createBooking(
   }
   const listingId = initialListing.id;
 
-  let created:
-    | {
-        bookingId: string;
-        reference: string;
-        expiresAt: Date;
-        totalPaise: number;
-        nights: number;
-        listingTitle: string;
-        listing: ListingRow;
-      }
-    | null = null;
+  let created: {
+    bookingId: string;
+    reference: string;
+    expiresAt: Date;
+    totalPaise: number;
+    nights: number;
+    listingTitle: string;
+    listing: ListingRow;
+  } | null = null;
 
   for (let attempt = 0; attempt < MAX_BOOKING_ATTEMPTS && !created; attempt += 1) {
     const reference = generateBookingReference();
@@ -515,9 +505,7 @@ export async function createBooking(
           }
 
           const quote = stay.quote;
-          const expiresAt = new Date(
-            now.getTime() + PENDING_HOLD_MINUTES * 60_000,
-          );
+          const expiresAt = new Date(now.getTime() + PENDING_HOLD_MINUTES * 60_000);
           const existingGuest = await tx.user.findUnique({
             where: { email: input.guest.email },
             select: { id: true },
@@ -552,7 +540,13 @@ export async function createBooking(
               expiresAt,
               createdAt: now,
             },
-            select: { id: true, reference: true, expiresAt: true, totalPaise: true, nights: true },
+            select: {
+              id: true,
+              reference: true,
+              expiresAt: true,
+              totalPaise: true,
+              nights: true,
+            },
           });
 
           return {
@@ -687,8 +681,7 @@ export async function createBooking(
     return {
       ok: false,
       kind: "PAYMENT_FAILED",
-      message:
-        "We couldn't start the payment right now. Please try again in a moment.",
+      message: "We couldn't start the payment right now. Please try again in a moment.",
     };
   }
 
@@ -740,10 +733,7 @@ type EmailBookingRow = {
   totalPaise: number;
 };
 
-function bookingEmailInput(
-  booking: EmailBookingRow,
-  listing: { title: string },
-) {
+function bookingEmailInput(booking: EmailBookingRow, listing: { title: string }) {
   return {
     reference: booking.reference,
     guestName: booking.guestName,
@@ -774,9 +764,7 @@ export type VerifyPaymentResult =
 
 export async function verifyBookingPayment(
   input: VerifyPaymentInput,
-  options: { now?: Date } = {},
 ): Promise<VerifyPaymentResult> {
-  const now = options.now ?? new Date();
   const reference = normalizeReference(input.bookingReference);
 
   // Deliberately do NOT expire this booking before verifying: a signature-valid
@@ -1185,10 +1173,7 @@ async function processWebhookEvent(
           ? Math.round((refund.amountPaise / booking.totalPaise) * 100)
           : 0;
       await sendBookingCancelledEmail({
-        ...bookingEmailInput(
-          { ...booking, guestEmail: booking.guestEmail },
-          listing,
-        ),
+        ...bookingEmailInput({ ...booking, guestEmail: booking.guestEmail }, listing),
         refundEligible: refund.amountPaise > 0,
         refundPct,
         reason: "Refund processed",
@@ -1237,9 +1222,10 @@ const lookupInclude = {
   },
 };
 
-function coverFor(
-  listing: { title: string; images: Array<{ url: string; alt: string | null }> },
-): { url: string; alt: string } | null {
+function coverFor(listing: {
+  title: string;
+  images: Array<{ url: string; alt: string | null }>;
+}): { url: string; alt: string } | null {
   const first = listing.images[0];
   if (!first) return null;
   return { url: first.url, alt: first.alt ?? listing.title };
@@ -1262,8 +1248,7 @@ function toLookupResponse(booking: BookingWithListing): BookingLookupResponse {
       neighborhood: listing.neighborhood,
       area: listingArea(listing),
       cover: coverFor(listing),
-      address:
-        booking.status === "CONFIRMED" ? listingFullAddress(listing) : null,
+      address: booking.status === "CONFIRMED" ? listingFullAddress(listing) : null,
       checkInTime: listing.checkInTime,
       checkOutTime: listing.checkOutTime,
       cancellationPolicy: listing.cancellationPolicy,
@@ -1439,7 +1424,8 @@ export async function cancelBooking(params: {
     return {
       ok: false,
       kind: "CONFLICT",
-      message: "This booking changed while we cancelled it. Please refresh and try again.",
+      message:
+        "This booking changed while we cancelled it. Please refresh and try again.",
     };
   }
 

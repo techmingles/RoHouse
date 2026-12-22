@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiError, jsonOk, validationError } from "@/lib/api";
+import { apiError, validationError } from "@/lib/api";
 import { lookupBooking } from "@/lib/booking-service";
-import { lookupEmailSchema, BOOKING_REFERENCE_RE, normalizeReference } from "@/lib/validation/bookings";
+import {
+  lookupEmailSchema,
+  BOOKING_REFERENCE_RE,
+  normalizeReference,
+} from "@/lib/validation/bookings";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { z } from "zod";
 
@@ -29,7 +33,11 @@ export async function GET(
 
   const normalizedRef = normalizeReference(reference ?? "");
   if (!BOOKING_REFERENCE_RE.test(normalizedRef)) {
-    return apiError(404, "NOT_FOUND", "We couldn't find a booking with that reference and email.");
+    return apiError(
+      404,
+      "NOT_FOUND",
+      "We couldn't find a booking with that reference and email.",
+    );
   }
 
   const emailParam = request.nextUrl.searchParams.get("email") ?? "";
@@ -45,9 +53,16 @@ export async function GET(
   }
 
   try {
-    const booking = await lookupBooking({ reference: normalizedRef, email: emailParsed.data });
+    const booking = await lookupBooking({
+      reference: normalizedRef,
+      email: emailParsed.data,
+    });
     if (!booking) {
-      return apiError(404, "NOT_FOUND", "We couldn't find a booking with that reference and email.");
+      return apiError(
+        404,
+        "NOT_FOUND",
+        "We couldn't find a booking with that reference and email.",
+      );
     }
     return NextResponse.json(booking, {
       status: 200,

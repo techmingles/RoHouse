@@ -12,8 +12,8 @@
 | 1     | Data layer (Prisma schema, migrations, seed, pricing/availability modules) | ✅ Done |
 | 2     | Public shell & listings                                                    | ✅ Done |
 | 3     | Search & filters                                                           | ✅ Done |
-| 4     | Booking engine + Razorpay                                                  | ⏳ Next |
-| 5     | Admin auth & listings CRUD                                                 | ⏳      |
+| 4     | Booking engine + Razorpay                                                  | ✅ Done |
+| 5     | Admin auth & listings CRUD                                                 | ⏳ Next |
 | 6     | Admin bookings & calendar                                                  | ⏳      |
 | 7     | AI booking assistant (local Ollama model)                                  | ⏳      |
 | 8     | Polish & hardening                                                         | ⏳      |
@@ -60,7 +60,7 @@ npm run db:seed                  # idempotent demo data
 npm run dev                      # http://localhost:3000
 ```
 
-> **Database note:** the Docker compose file (`postgres:16`) is the standard local setup. During Phase 1 development Docker Desktop was unavailable on the build machine, so the migrations and constraints were verified against a temporary embedded PostgreSQL 16.16 instance on `localhost:5432`; no repo files depend on it. `db:deploy` applies all committed migrations (`init`, hand-written exclusion constraints, and Phase 3 search indexes).
+> **Database note:** the Docker compose file (`postgres:16`) is the standard local setup. During Phase 1 development Docker Desktop was unavailable on the build machine, so the migrations and constraints were verified against a temporary embedded PostgreSQL 16.16 instance on `localhost:5432`; no repo files depend on it. `db:deploy` applies all committed migrations (`init`, hand-written exclusion constraints, Phase 3 search indexes, Phase 4 payment webhook events).
 
 ## Scripts
 
@@ -83,16 +83,16 @@ npm run dev                      # http://localhost:3000
 
 All variables are documented in [`.env.example`](./.env.example). Key ones:
 
-| Variable                                      | Notes                                                       |
-| --------------------------------------------- | ----------------------------------------------------------- |
-| `DATABASE_URL`                                | PostgreSQL connection string                                |
-| `AUTH_SECRET` / `AUTH_URL`                    | Auth.js v5 session config                                   |
-| `NEXT_PUBLIC_CURRENCY` / `NEXT_PUBLIC_LOCALE` | `INR` / `en-IN`                                             |
-| `APP_TIMEZONE`                                | `Asia/Kolkata`                                              |
-| `RAZORPAY_*`                                  | Razorpay test/live keys + webhook secret                    |
-| `OLLAMA_BASE_URL` / `OLLAMA_MODEL`            | Local LLM for the booking assistant (`qwen2.5:7b-instruct`) |
-| `ASSISTANT_ENABLED`                           | Toggle the assistant without redeploying code               |
-| `STORAGE_DRIVER`                              | `local` (dev) or `s3` (prod)                                |
+| Variable                                      | Notes                                                                                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                | PostgreSQL connection string                                                                                                                        |
+| `AUTH_SECRET` / `AUTH_URL`                    | Auth.js v5 session config                                                                                                                           |
+| `NEXT_PUBLIC_CURRENCY` / `NEXT_PUBLIC_LOCALE` | `INR` / `en-IN`                                                                                                                                     |
+| `APP_TIMEZONE`                                | `Asia/Kolkata`                                                                                                                                      |
+| `RAZORPAY_*`                                  | Razorpay test/live keys + webhook secret (placeholder keys run built-in mock checkout; emails/confirmations go to `dev-mail/` when Resend is unset) |
+| `OLLAMA_BASE_URL` / `OLLAMA_MODEL`            | Local LLM for the booking assistant (`qwen2.5:7b-instruct`)                                                                                         |
+| `ASSISTANT_ENABLED`                           | Toggle the assistant without redeploying code                                                                                                       |
+| `STORAGE_DRIVER`                              | `local` (dev) or `s3` (prod)                                                                                                                        |
 
 ## Local AI assistant (Ollama)
 

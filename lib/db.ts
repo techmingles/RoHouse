@@ -16,7 +16,14 @@ function createPrismaClient(): PrismaClient {
       "DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.",
     );
   }
-  const adapter = new PrismaPg({ connectionString });
+  // @prisma/adapter-pg sends JS Dates as UTC wall-clock strings and pins the
+  // returned offset to +00:00, so the Postgres session timezone must be UTC.
+  // Without this, timestamptz values are shifted by the server's local offset
+  // (e.g. +05:30) and drift from SQL `now()`.
+  const adapter = new PrismaPg({
+    connectionString,
+    options: "-c timezone=UTC",
+  });
   return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],

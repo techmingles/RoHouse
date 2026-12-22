@@ -36,7 +36,9 @@ export function isValidIdempotencyKey(value: string | null): value is string {
 }
 
 export function hashRequestBody(value: unknown): string {
-  return createHash("sha256").update(JSON.stringify(value ?? null)).digest("hex");
+  return createHash("sha256")
+    .update(JSON.stringify(value ?? null))
+    .digest("hex");
 }
 
 export function getIdempotentEntry(

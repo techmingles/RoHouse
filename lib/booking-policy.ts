@@ -26,7 +26,10 @@ export type CancellationDecision = {
 const IST_OFFSET_MS = 330 * 60_000;
 const HOUR_MS = 3_600_000;
 
-export function checkInInstantIST(checkIn: string, checkInTime = "13:00"): number | null {
+export function checkInInstantIST(
+  checkIn: string,
+  checkInTime = "13:00",
+): number | null {
   const dateParts = checkIn.split("-").map(Number);
   const [year, month, day] = dateParts;
   if (!year || !month || !day) return null;

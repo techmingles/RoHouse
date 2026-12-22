@@ -17,9 +17,14 @@ export async function POST(
 ) {
   const limit = checkRateLimit(`cancel:${getClientIp(request)}`, RATE_LIMIT);
   if (!limit.allowed) {
-    return apiError(429, "RATE_LIMITED", "Too many cancellation attempts. Please try again later.", {
-      retryAfterSeconds: limit.retryAfterSeconds,
-    });
+    return apiError(
+      429,
+      "RATE_LIMITED",
+      "Too many cancellation attempts. Please try again later.",
+      {
+        retryAfterSeconds: limit.retryAfterSeconds,
+      },
+    );
   }
 
   const { reference } = await params;

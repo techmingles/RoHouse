@@ -38,8 +38,7 @@ export function getRazorpaySettings(): RazorpaySettings {
   const configuredKeySecret = cleanEnv("RAZORPAY_KEY_SECRET");
   const configuredWebhookSecret = cleanEnv("RAZORPAY_WEBHOOK_SECRET");
 
-  const mock =
-    provider !== "razorpay" || !configuredKeyId || !configuredKeySecret;
+  const mock = provider !== "razorpay" || !configuredKeyId || !configuredKeySecret;
 
   if (mock) {
     return {
@@ -253,13 +252,9 @@ export function parseWebhookEvent(
       id: asString(refundEntity.id) ?? "",
       paymentId: asString(refundEntity.payment_id),
       orderId:
-        asString(refundEntity.order_id) ??
-        asString(paymentEntity?.order_id) ??
-        null,
+        asString(refundEntity.order_id) ?? asString(paymentEntity?.order_id) ?? null,
       amountPaise: asInt(refundEntity.amount),
-      ...(asString(refundEntity.status)
-        ? { status: String(refundEntity.status) }
-        : {}),
+      ...(asString(refundEntity.status) ? { status: String(refundEntity.status) } : {}),
     };
   }
 

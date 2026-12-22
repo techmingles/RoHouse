@@ -35,9 +35,7 @@ function refineStayDates(
 }
 
 /** POST /api/listings/:id/price body. */
-export const priceQuoteSchema = z
-  .object(stayFields)
-  .superRefine(refineStayDates);
+export const priceQuoteSchema = z.object(stayFields).superRefine(refineStayDates);
 
 export type PriceQuoteInput = z.infer<typeof priceQuoteSchema>;
 

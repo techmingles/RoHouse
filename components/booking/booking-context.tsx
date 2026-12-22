@@ -12,6 +12,7 @@ import {
 import {
   DEFAULT_GUESTS,
   MAX_SEARCH_GUESTS,
+  clampGuests,
   type GuestCounts,
 } from "@/lib/guests";
 import { isValidIsoDate, nightsBetween } from "@/lib/utils";
@@ -33,19 +34,7 @@ type BookingContextValue = {
 
 const BookingContext = createContext<BookingContextValue | null>(null);
 
-/** Keep paying guests (adults + children) within the listing's max guests. */
-export function clampGuests(next: GuestCounts, maxGuests: number): GuestCounts {
-  const maxPaying = Math.max(1, maxGuests);
-  let adults = Math.max(1, Math.trunc(Number.isFinite(next.adults) ? next.adults : 1));
-  let children = Math.max(
-    0,
-    Math.trunc(Number.isFinite(next.children) ? next.children : 0),
-  );
-  if (adults > maxPaying) adults = maxPaying;
-  if (adults + children > maxPaying) children = maxPaying - adults;
-  const infants = Math.min(5, Math.max(0, Math.trunc(Number.isFinite(next.infants) ? next.infants : 0)));
-  return { adults, children, infants };
-}
+export { clampGuests };
 
 function parseCount(value: string | null, fallback: number): number {
   if (value === null || value.trim() === "") return fallback;
@@ -100,25 +89,27 @@ export function BookingProvider({
     const hasDates = Boolean(
       checkIn && checkOut && isValidIsoDate(checkIn) && isValidIsoDate(checkOut),
     );
-    const hasGuests = ["adults", "children", "infants"].some((key) =>
-      params.has(key),
-    );
+    const hasGuests = ["adults", "children", "infants"].some((key) => params.has(key));
     if (!hasDates && !hasGuests) return;
-    if (hasDates && checkIn && checkOut && nightsBetween(checkIn, checkOut) > 0) {
-      setSelection({ checkIn, checkOut });
-    }
-    if (hasGuests) {
-      setGuestsState((previous) =>
-        clampGuests(
-          {
-            adults: parseCount(params.get("adults"), previous.adults),
-            children: parseCount(params.get("children"), previous.children),
-            infants: parseCount(params.get("infants"), previous.infants),
-          },
-          maxGuests,
-        ),
-      );
-    }
+    // Defer past the effect body so hydration finishes with the server-rendered
+    // defaults before we sync the selection from the external URL.
+    queueMicrotask(() => {
+      if (hasDates && checkIn && checkOut && nightsBetween(checkIn, checkOut) > 0) {
+        setSelection({ checkIn, checkOut });
+      }
+      if (hasGuests) {
+        setGuestsState((previous) =>
+          clampGuests(
+            {
+              adults: parseCount(params.get("adults"), previous.adults),
+              children: parseCount(params.get("children"), previous.children),
+              infants: parseCount(params.get("infants"), previous.infants),
+            },
+            maxGuests,
+          ),
+        );
+      }
+    });
   }, [syncFromUrl, maxGuests]);
 
   const selectDate = useCallback((isoDate: string) => {

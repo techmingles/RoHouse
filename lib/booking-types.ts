@@ -83,18 +83,10 @@ export type CreateBookingResponse = {
   mock: boolean;
 };
 
-export type BookingStatusDto =
-  | "PENDING"
-  | "CONFIRMED"
-  | "CANCELLED"
-  | "COMPLETED";
+export type BookingStatusDto = "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
 
 export type PaymentStatusDto =
-  | "UNPAID"
-  | "PAID"
-  | "REFUNDED"
-  | "PARTIALLY_REFUNDED"
-  | "FAILED";
+  "UNPAID" | "PAID" | "REFUNDED" | "PARTIALLY_REFUNDED" | "FAILED";
 
 export type BookingLookupResponse = {
   reference: string;

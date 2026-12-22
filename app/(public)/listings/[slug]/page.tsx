@@ -14,7 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { BookingProvider } from "@/components/booking/booking-context";
-import { AvailabilityCalendar } from "@/components/booking/availability-calendar";
+import { DateRangePicker } from "@/components/booking/date-range-picker";
 import { PricePanel } from "@/components/booking/price-panel";
 import { MobileReserveBar } from "@/components/booking/mobile-reserve-bar";
 import { AmenityGrid } from "@/components/listing/amenity-grid";
@@ -299,7 +299,11 @@ async function ListingDetailContent({ params }: PageParams) {
         <ListingGallery images={listing.images} title={listing.title} />
       </div>
 
-      <BookingProvider initialAdults={initialAdults}>
+      <BookingProvider
+        initialAdults={initialAdults}
+        maxGuests={listing.maxGuests}
+        syncFromUrl
+      >
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col gap-10 lg:col-span-7 xl:col-span-8">
             <div className="flex flex-col gap-6">
@@ -353,7 +357,7 @@ async function ListingDetailContent({ params }: PageParams) {
                 Pick your check-in and check-out dates. Nightly rates are shown in ₹.
               </p>
               <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-6">
-                <AvailabilityCalendar listingId={listing.id} />
+                <DateRangePicker listingId={listing.id} />
               </div>
             </section>
 
@@ -449,6 +453,7 @@ async function ListingDetailContent({ params }: PageParams) {
                   cleaningFeePaise: listing.cleaningFeePaise,
                   extraGuestFeePaise: listing.extraGuestFeePaise,
                   includedGuests: listing.includedGuests,
+                  maxGuests: listing.maxGuests,
                   weeklyDiscountPct: listing.weeklyDiscountPct,
                   monthlyDiscountPct: listing.monthlyDiscountPct,
                   minNights: listing.minNights,
@@ -456,11 +461,6 @@ async function ListingDetailContent({ params }: PageParams) {
                   cancellationPolicy: listing.cancellationPolicy,
                   rating: listing.rating,
                   reviewCount: listing.reviewCount,
-                  overrides: listing.overrides.map((override) => ({
-                    startDate: override.startDate,
-                    endDate: override.endDate,
-                    nightlyPricePaise: override.nightlyPricePaise,
-                  })),
                 }}
               />
               <p className="mt-3 text-center text-xs text-muted-foreground">

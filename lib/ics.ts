@@ -37,7 +37,10 @@ function icsLocalDateTime(isoDate: string, time: string): string {
 
 /** UTC timestamp in ICS basic format: YYYYMMDDTHHMMSSZ. */
 function icsUtcStamp(date: Date): string {
-  return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  return date
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
 export type BookingIcsInput = {
@@ -71,9 +74,7 @@ export function buildBookingIcs(input: BookingIcsInput): string {
     `DTEND;TZID=Asia/Kolkata:${icsLocalDateTime(input.checkOut, input.checkOutTime)}`,
     `SUMMARY:${escapeIcsText(`Stay at ${input.title}`)}`,
     `LOCATION:${escapeIcsText(input.location)}`,
-    ...(input.description
-      ? [`DESCRIPTION:${escapeIcsText(input.description)}`]
-      : []),
+    ...(input.description ? [`DESCRIPTION:${escapeIcsText(input.description)}`] : []),
     `URL:${input.url}`,
     `X-ROHOUSE-REFERENCE:${input.reference}`,
     "END:VEVENT",

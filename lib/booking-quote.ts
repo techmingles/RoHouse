@@ -9,11 +9,7 @@ import {
 import { DEFAULT_SERVICE_FEE_PCT, DEFAULT_TAX_PCT } from "@/lib/constants";
 import { buildNightlyPrices, calculatePrice } from "@/lib/pricing";
 import { formatINR, nightsBetween } from "@/lib/utils";
-import type {
-  AlternativeRange,
-  PriceQuote,
-  QuoteErrorCode,
-} from "@/lib/booking-types";
+import type { AlternativeRange, PriceQuote, QuoteErrorCode } from "@/lib/booking-types";
 
 /**
  * Pure quote + alternative-range logic shared by POST /api/listings/:id/price,
@@ -134,7 +130,13 @@ export function findAlternativeRanges(params: {
   overrides: readonly QuoteOverride[];
   bookings: readonly AvailabilityBooking[];
   blocks: readonly AvailabilityBlock[];
-  requested: { checkIn: string; checkOut: string; adults: number; children: number; infants: number };
+  requested: {
+    checkIn: string;
+    checkOut: string;
+    adults: number;
+    children: number;
+    infants: number;
+  };
   now?: Date;
   limit?: number;
   searchDays?: number;
@@ -185,7 +187,11 @@ export function findAlternativeRanges(params: {
     });
   };
 
-  for (let offset = 1; offset <= searchDays && alternatives.length < limit; offset += 1) {
+  for (
+    let offset = 1;
+    offset <= searchDays && alternatives.length < limit;
+    offset += 1
+  ) {
     const later = addDaysIso(requested.checkIn, offset);
     if (later) tryStart(later);
     if (alternatives.length >= limit) break;
@@ -205,7 +211,11 @@ function errorMeta(reason: AvailabilityReason): {
     case "MIN_NIGHTS":
       return { code: "MIN_NIGHTS", status: 422, message: "Minimum stay is too short." };
     case "MAX_GUESTS":
-      return { code: "MAX_GUESTS", status: 422, message: "Too many guests for this stay." };
+      return {
+        code: "MAX_GUESTS",
+        status: 422,
+        message: "Too many guests for this stay.",
+      };
     default:
       return {
         code: "DATE_UNAVAILABLE",

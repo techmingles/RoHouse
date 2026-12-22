@@ -49,19 +49,14 @@ export async function POST(request: NextRequest) {
   let requestHash = "";
   if (idempotencyHeader !== null) {
     if (!isValidIdempotencyKey(idempotencyHeader)) {
-      return apiError(
-        422,
-        "VALIDATION_ERROR",
-        "Please check the highlighted fields.",
-        {
-          fields: [
-            {
-              path: "Idempotency-Key",
-              message: "Idempotency-Key must be 8–200 characters.",
-            },
-          ],
-        },
-      );
+      return apiError(422, "VALIDATION_ERROR", "Please check the highlighted fields.", {
+        fields: [
+          {
+            path: "Idempotency-Key",
+            message: "Idempotency-Key must be 8–200 characters.",
+          },
+        ],
+      });
     }
     idempotencyKey = idempotencyHeader.trim();
     requestHash = hashRequestBody(parsed.data);

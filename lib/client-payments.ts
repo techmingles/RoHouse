@@ -131,14 +131,12 @@ export async function completeMockPayment(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ bookingReference: reference, method }),
     });
-    const data = (await response.json().catch(() => null)) as
-      | {
-          razorpayOrderId?: string;
-          razorpayPaymentId?: string;
-          razorpaySignature?: string;
-          error?: { message?: string };
-        }
-      | null;
+    const data = (await response.json().catch(() => null)) as {
+      razorpayOrderId?: string;
+      razorpayPaymentId?: string;
+      razorpaySignature?: string;
+      error?: { message?: string };
+    } | null;
     if (
       !response.ok ||
       !data?.razorpayOrderId ||
@@ -147,8 +145,7 @@ export async function completeMockPayment(
     ) {
       return {
         ok: false,
-        message:
-          data?.error?.message ?? "Simulated payment failed. Please try again.",
+        message: data?.error?.message ?? "Simulated payment failed. Please try again.",
       };
     }
     payload = {
@@ -169,11 +166,7 @@ export async function completeMockPayment(
 export async function launchRazorpayCheckout(params: {
   booking: Pick<
     CreateBookingResponse,
-    | "razorpayOrderId"
-    | "razorpayKeyId"
-    | "amountPaise"
-    | "prefill"
-    | "bookingReference"
+    "razorpayOrderId" | "razorpayKeyId" | "amountPaise" | "prefill" | "bookingReference"
   >;
   description?: string;
   onDismiss?: () => void;
