@@ -78,6 +78,12 @@ export type AuditLog = Prisma.AuditLogModel
  */
 export type AssistantConversation = Prisma.AssistantConversationModel
 /**
+ * Model WorkspaceSettings
+ * Singleton workspace configuration (row id = "default"). Defaults mirror
+ * lib/constants.ts so the app works before an admin saves settings.
+ */
+export type WorkspaceSettings = Prisma.WorkspaceSettingsModel
+/**
  * Model AssistantMessage
  * 
  */

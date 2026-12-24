@@ -82,3 +82,62 @@ export function buildBookingIcs(input: BookingIcsInput): string {
   ];
   return lines.map(foldLine).join("\r\n") + "\r\n";
 }
+
+export type ListingCalendarEvent = {
+  /** Stable id (booking id or block id) used in the event UID. */
+  id: string;
+  type: "BOOKING" | "BLOCK";
+  /** First night (YYYY-MM-DD) */
+  startDate: string;
+  /** Check-out / end date (YYYY-MM-DD), exclusive per RFC 5545 all-day events. */
+  endDate: string;
+  summary: string;
+  description?: string;
+  /** Booking reference (present on bookings). */
+  reference?: string;
+  /** BOOKING: PENDING → TENTATIVE, CONFIRMED → CONFIRMED. Blocks → CONFIRMED. */
+  tentative?: boolean;
+};
+
+function icsDate(isoDate: string): string {
+  return isoDate.replace(/-/g, "");
+}
+
+/**
+ * Whole-listing availability feed: active bookings (all-day, tentative for
+ * pending holds) + blocked date ranges. Importable into any calendar app.
+ */
+export function buildListingCalendarIcs(input: {
+  listingId: string;
+  listingTitle: string;
+  events: readonly ListingCalendarEvent[];
+  now?: Date;
+}): string {
+  const stamp = icsUtcStamp(input.now ?? new Date());
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//RoHouse//Listing Calendar//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${escapeIcsText(`RoHouse — ${input.listingTitle}`)}`,
+    `X-WR-TIMEZONE:Asia/Kolkata`,
+  ];
+  for (const event of input.events) {
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${event.id}@rohouse.in`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${icsDate(event.startDate)}`,
+      `DTEND;VALUE=DATE:${icsDate(event.endDate)}`,
+      `SUMMARY:${escapeIcsText(event.summary)}`,
+      ...(event.description ? [`DESCRIPTION:${escapeIcsText(event.description)}`] : []),
+      `STATUS:${event.tentative ? "TENTATIVE" : "CONFIRMED"}`,
+      `X-ROHOUSE-TYPE:${event.type}`,
+      ...(event.reference ? [`X-ROHOUSE-REFERENCE:${event.reference}`] : []),
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.map(foldLine).join("\r\n") + "\r\n";
+}

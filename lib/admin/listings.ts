@@ -15,6 +15,7 @@ import {
   validateImageCandidate,
 } from "@/lib/storage";
 import { buildListingSlug, copySlugFor, numberedSlug } from "@/lib/admin/slug";
+import { getWorkspaceSettings } from "@/lib/admin/settings";
 import {
   failedPublishFields,
   isUuid,
@@ -416,6 +417,7 @@ export async function createAdminListing(
   actor: ListingActor,
 ): Promise<AdminListingDto> {
   const baseSlug = buildListingSlug(input.title, input.city);
+  const workspace = await getWorkspaceSettings();
 
   const created = await prisma.$transaction(async (tx) => {
     const slug = await uniqueSlug(tx, baseSlug, false);
@@ -455,7 +457,8 @@ export async function createAdminListing(
         checkInTime: input.checkInTime ?? "13:00",
         checkOutTime: input.checkOutTime ?? "11:00",
         instantBook: input.instantBook ?? false,
-        cancellationPolicy: input.cancellationPolicy ?? "MODERATE",
+        cancellationPolicy:
+          input.cancellationPolicy ?? workspace.defaultCancellationPolicy,
         amenities:
           amenityIds.length > 0
             ? { create: amenityIds.map((amenityId) => ({ amenityId })) }

@@ -377,6 +377,26 @@ model AssistantConversation {
   @@map("assistant_conversations")
 }
 
+/// Singleton workspace configuration (row id = "default"). Defaults mirror
+/// lib/constants.ts so the app works before an admin saves settings.
+model WorkspaceSettings {
+  id                        String             @id @default("default")
+  serviceFeePct             Int                @default(12) @map("service_fee_pct")
+  /// GST / tax percent applied on (subtotal + cleaning + service fee)
+  taxPct                    Int                @default(0) @map("tax_pct")
+  /// Optional 15-character Indian GSTIN printed on invoices
+  gstin                     String?
+  defaultCancellationPolicy CancellationPolicy @default(MODERATE) @map("default_cancellation_policy")
+  notificationEmail         String?            @map("notification_email")
+  timezone                  String             @default("Asia/Kolkata")
+  currency                  String             @default("INR") @db.Char(3)
+  updatedBy                 String?            @map("updated_by") @db.Uuid
+  createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("workspace_settings")
+}
+
 model AssistantMessage {
   id             String   @id @default(uuid()) @db.Uuid
   conversationId String   @map("conversation_id") @db.Uuid

@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { PhasePlaceholder } from "@/components/admin/phase-placeholder";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { CalendarBoard } from "@/components/admin/calendar-board";
+import { getAdminCalendar } from "@/lib/admin/calendar";
+import { parseAdminCalendarQuery } from "@/lib/validation/admin-bookings";
 
 export const metadata: Metadata = {
   title: "Calendar",
@@ -7,19 +12,54 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminCalendarPage() {
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default function AdminCalendarPage({ searchParams }: PageProps) {
   return (
-    <PhasePlaceholder
-      eyebrow="Availability"
-      title="Calendar"
-      description="See every stay side by side and control what guests can book."
-      phaseLabel="The calendar board is coming in Phase 6"
-      points={[
-        "Rows by listing, days across the month",
-        "Drag-select dates to block or unblock",
-        "Create a booking directly from the calendar",
-        "Conflict prevention over existing bookings",
-      ]}
-    />
+    <Suspense fallback={<CalendarSkeleton />}>
+      <CalendarContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+function CalendarSkeleton() {
+  return (
+    <div>
+      <div className="mb-6 space-y-2">
+        <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+        <div className="h-9 w-44 animate-pulse rounded bg-muted" />
+        <div className="h-4 w-96 max-w-full animate-pulse rounded bg-muted" />
+      </div>
+      <div className="h-[560px] animate-pulse rounded-xl bg-muted" />
+    </div>
+  );
+}
+
+async function CalendarContent({
+  searchParams,
+}: {
+  searchParams: PageProps["searchParams"];
+}) {
+  const params = await searchParams;
+  // searchParams was awaited above; mark dynamic IO before Prisma reads.
+  await io();
+  const query = parseAdminCalendarQuery(params);
+  const calendar = await getAdminCalendar(query);
+
+  return (
+    <div>
+      <AdminPageHeader
+        eyebrow="Availability"
+        title="Calendar"
+        description="Every stay side by side. Drag across days to block dates, unblock ranges, open an overlapping booking or create a manual booking — public availability updates immediately."
+      />
+      <CalendarBoard
+        key={`${calendar.from}:${calendar.to}:${query.listingId}`}
+        calendar={calendar}
+        listingId={query.listingId}
+      />
+    </div>
   );
 }

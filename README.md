@@ -14,8 +14,8 @@
 | 3     | Search & filters                                                           | ✅ Done |
 | 4     | Booking engine + Razorpay                                                  | ✅ Done |
 | 5     | Admin auth & listings CRUD                                                 | ✅ Done |
-| 6     | Admin bookings & calendar                                                  | ⏳ Next |
-| 7     | AI booking assistant (local Ollama model)                                  | ⏳      |
+| 6     | Admin bookings & calendar                                                  | ✅ Done |
+| 7     | AI booking assistant (local Ollama model)                                  | ⏳ Next |
 | 8     | Polish & hardening                                                         | ⏳      |
 | 9     | Tests & deployment                                                         | ⏳      |
 
@@ -60,7 +60,7 @@ npm run db:seed                  # idempotent demo data
 npm run dev                      # http://localhost:3000
 ```
 
-> **Database note:** the Docker compose file (`postgres:16`) is the standard local setup. During Phase 1 development Docker Desktop was unavailable on the build machine, so the migrations and constraints were verified against a temporary embedded PostgreSQL 16.16 instance on `localhost:5432`; no repo files depend on it. `db:deploy` applies all committed migrations (`init`, hand-written exclusion constraints, Phase 3 search indexes, Phase 4 payment webhook events).
+> **Database note:** the Docker compose file (`postgres:16`) is the standard local setup. During Phase 1 development Docker Desktop was unavailable on the build machine, so the migrations and constraints were verified against a temporary embedded PostgreSQL 16.16 instance on `localhost:5432`; no repo files depend on it. `db:deploy` applies all committed migrations (`init`, hand-written exclusion constraints, Phase 3 search indexes, Phase 4 payment webhook events, Phase 6 `workspace_settings` singleton).
 
 ## Scripts
 
@@ -119,7 +119,7 @@ Printed by `npm run db:seed`, which also creates 14 curated listings (12 publish
 
 ## Admin console
 
-Sign in at `/admin/login` with an ADMIN or MANAGER account (`admin@rohouse.test` / `manager@rohouse.test`); OWNER and GUEST accounts are rejected for the admin console. Sessions are JWTs with an 8-hour lifetime, and failed sign-ins are rate limited (10 attempts per 10 minutes per IP). The console lives under `/admin` (dashboard, listings table, 8-step listing wizard, preview, plus Bookings / Calendar / Guests / Settings placeholders for Phase 6). Listing photos uploaded in the wizard are written to `public/uploads/listings/<listingId>/` (`STORAGE_DRIVER=local`, the only driver implemented) and served through the `/uploads/[...path]` route handler - Next.js only serves `public/` files that existed at build time, so runtime uploads must go through that route. Every admin mutation writes an `audit_logs` row in the same transaction.
+Sign in at `/admin/login` with an ADMIN or MANAGER account (`admin@rohouse.test` / `manager@rohouse.test`); OWNER and GUEST accounts are rejected for the admin console. Sessions are JWTs with an 8-hour lifetime, and failed sign-ins are rate limited (10 attempts per 10 minutes per IP). The console lives under `/admin` (dashboard, listings table, 8-step listing wizard, preview, bookings with filters/status facets and a booking drawer for confirm/complete/modify dates/cancel/manual booking creation, a drag-select availability calendar with block/unblock + per-listing `.ics` feeds, a grouped guests directory with search, and settings for profile + ADMIN-only workspace fees/GST/GSTIN/cancellation policy/notification email). Workspace fee/GST changes apply immediately to new public quotes and search results; blocked dates disappear from public availability/search on the next request. Listing photos uploaded in the wizard are written to `public/uploads/listings/<listingId>/` (`STORAGE_DRIVER=local`, the only driver implemented) and served through the `/uploads/[...path]` route handler - Next.js only serves `public/` files that existed at build time, so runtime uploads must go through that route. Every admin mutation writes an `audit_logs` row in the same transaction.
 
 ## Project structure
 

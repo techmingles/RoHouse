@@ -63,6 +63,7 @@ export const ModelName = {
   Review: 'Review',
   AuditLog: 'AuditLog',
   AssistantConversation: 'AssistantConversation',
+  WorkspaceSettings: 'WorkspaceSettings',
   AssistantMessage: 'AssistantMessage'
 } as const
 
@@ -292,6 +293,23 @@ export const AssistantConversationScalarFieldEnum = {
 } as const
 
 export type AssistantConversationScalarFieldEnum = (typeof AssistantConversationScalarFieldEnum)[keyof typeof AssistantConversationScalarFieldEnum]
+
+
+export const WorkspaceSettingsScalarFieldEnum = {
+  id: 'id',
+  serviceFeePct: 'serviceFeePct',
+  taxPct: 'taxPct',
+  gstin: 'gstin',
+  defaultCancellationPolicy: 'defaultCancellationPolicy',
+  notificationEmail: 'notificationEmail',
+  timezone: 'timezone',
+  currency: 'currency',
+  updatedBy: 'updatedBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkspaceSettingsScalarFieldEnum = (typeof WorkspaceSettingsScalarFieldEnum)[keyof typeof WorkspaceSettingsScalarFieldEnum]
 
 
 export const AssistantMessageScalarFieldEnum = {

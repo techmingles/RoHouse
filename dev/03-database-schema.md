@@ -15,7 +15,8 @@ users ─┬─< bookings >─ listings
        │                  ├─< listing_blocks
        │                  └─< price_overrides
        ├─< audit_logs
-       └─< assistant_conversations >─ assistant_messages
+       ├─< assistant_conversations >─ assistant_messages
+       └── workspace_settings (singleton: id = 'default')
 ```
 
 - `listings.manager_id → users.id` (MANAGER/ADMIN who owns the listing)
@@ -235,6 +236,25 @@ Trigger/after-insert job updates `listings.rating_avg` and `review_count`.
 
 `id, actor_id, action text, entity text, entity_id uuid, metadata jsonb, ip inet, created_at`.
 Index: `(entity, entity_id, created_at desc)`.
+
+### workspace_settings
+
+Single-row global configuration (Phase 6 migration `20261224000000_workspace_settings`); the row id is fixed to `'default'` and the app's `getWorkspaceSettings()` falls back to the same defaults when no row exists yet.
+
+| column                       | type                       | notes                                                      |
+| ---------------------------- | -------------------------- | ---------------------------------------------------------- |
+| id                           | text PK                    | always `'default'` (singleton)                             |
+| service_fee_pct              | int not null default 12    | check 0–50; added to new guest quotes                      |
+| tax_pct                      | int not null default 0     | check 0–100; GST applied after service fee                 |
+| gstin                        | text null                  | optional 15-char Indian GSTIN (`^[0-9]{2}[A-Z]{5}…`)       |
+| default_cancellation_policy  | cancellation_policy        | default `MODERATE`; inherited by new stays                 |
+| notification_email           | text null                  | optional internal inbox for new bookings/cancellations      |
+| timezone                     | text not null              | default `Asia/Kolkata`                                     |
+| currency                     | char(3) not null           | default `INR`; check `= 'INR'`                             |
+| updated_by                   | uuid null                  | admin user who last saved workspace settings               |
+| created_at / updated_at      | timestamptz                |                                                            |
+
+Only `ADMIN` users can change workspace fields (`PATCH /api/admin/settings` returns 403 for `MANAGER`); every admin can update their own profile. Workspace saves upsert this row and write `settings.updated` audit rows.
 
 ### assistant_conversations
 

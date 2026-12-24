@@ -1,7 +1,6 @@
 import { io } from "next/cache";
 import type { Prisma, PropertyType } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { DEFAULT_SERVICE_FEE_PCT, DEFAULT_TAX_PCT } from "@/lib/constants";
 import {
   isAvailable,
   toIsoDate,
@@ -10,6 +9,7 @@ import {
 } from "@/lib/availability";
 import { buildNightlyPrices, calculatePrice } from "@/lib/pricing";
 import { cardSelect, toCard, type CardRow, type ListingCard } from "@/lib/listings";
+import { getWorkspaceFees } from "@/lib/admin/settings";
 import type { ListingSearchInput, ListingSort } from "@/lib/validation/listings";
 
 export type ListingSearchItem = ListingCard & {
@@ -184,6 +184,7 @@ export async function searchListings(
   const checkInDate = utcDate(checkIn);
   const checkOutDate = utcDate(checkOut);
   const now = new Date();
+  const fees = await getWorkspaceFees();
 
   const rows = await prisma.listing.findMany({
     where,
@@ -269,8 +270,8 @@ export async function searchListings(
       adults: input.adults,
       children: input.children,
       infants: input.infants,
-      serviceFeePct: DEFAULT_SERVICE_FEE_PCT,
-      taxPct: DEFAULT_TAX_PCT,
+      serviceFeePct: fees.serviceFeePct,
+      taxPct: fees.taxPct,
       weeklyDiscountPct: row.weeklyDiscountPct,
       monthlyDiscountPct: row.monthlyDiscountPct,
     });

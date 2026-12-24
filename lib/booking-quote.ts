@@ -46,6 +46,12 @@ export type QuoteInput = {
   infants: number;
 };
 
+/** Workspace-configured fee/tax percentages (defaults to the app constants). */
+export type QuoteFees = {
+  serviceFeePct?: number;
+  taxPct?: number;
+};
+
 export type StayQuoteOk = {
   ok: true;
   quote: PriceQuote;
@@ -68,8 +74,9 @@ export function buildQuote(params: {
   listing: QuoteListing;
   overrides: readonly QuoteOverride[];
   input: QuoteInput;
+  fees?: QuoteFees;
 }): PriceQuote {
-  const { listing, overrides, input } = params;
+  const { listing, overrides, input, fees } = params;
   const nightly = buildNightlyPrices({
     checkIn: input.checkIn,
     checkOut: input.checkOut,
@@ -88,8 +95,8 @@ export function buildQuote(params: {
     adults: input.adults,
     children: input.children,
     infants: input.infants,
-    serviceFeePct: DEFAULT_SERVICE_FEE_PCT,
-    taxPct: DEFAULT_TAX_PCT,
+    serviceFeePct: fees?.serviceFeePct ?? DEFAULT_SERVICE_FEE_PCT,
+    taxPct: fees?.taxPct ?? DEFAULT_TAX_PCT,
     weeklyDiscountPct: listing.weeklyDiscountPct,
     monthlyDiscountPct: listing.monthlyDiscountPct,
   });
@@ -140,6 +147,7 @@ export function findAlternativeRanges(params: {
   now?: Date;
   limit?: number;
   searchDays?: number;
+  fees?: QuoteFees;
 }): AlternativeRange[] {
   const {
     listing,
@@ -150,6 +158,7 @@ export function findAlternativeRanges(params: {
     now = new Date(),
     limit = 3,
     searchDays = 90,
+    fees,
   } = params;
 
   const requestedNights = nightsBetween(requested.checkIn, requested.checkOut);
@@ -178,6 +187,7 @@ export function findAlternativeRanges(params: {
         children: requested.children,
         infants: requested.infants,
       },
+      fees,
     });
     alternatives.push({
       checkIn: start,
@@ -238,8 +248,17 @@ export function computeStayQuote(params: {
   blocks: readonly AvailabilityBlock[];
   input: QuoteInput;
   now?: Date;
+  fees?: QuoteFees;
 }): StayQuoteResult {
-  const { listing, overrides, bookings, blocks, input, now = new Date() } = params;
+  const {
+    listing,
+    overrides,
+    bookings,
+    blocks,
+    input,
+    now = new Date(),
+    fees,
+  } = params;
   const nights = nightsBetween(input.checkIn, input.checkOut);
   if (!Number.isFinite(nights) || nights <= 0) {
     return {
@@ -257,7 +276,7 @@ export function computeStayQuote(params: {
     now,
     guests: input.adults + input.children,
   });
-  const baseQuote = buildQuote({ listing, overrides, input });
+  const baseQuote = buildQuote({ listing, overrides, input, fees });
 
   if (availability.ok) {
     return { ok: true, quote: baseQuote };
@@ -283,6 +302,7 @@ export function computeStayQuote(params: {
           blocks,
           requested: input,
           now,
+          fees,
         })
       : [];
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildBookingIcs } from "@/lib/ics";
+import { buildBookingIcs, buildListingCalendarIcs } from "@/lib/ics";
 
 const BASE_INPUT = {
   bookingId: "cm4bookingid123",
@@ -89,5 +89,104 @@ describe("buildBookingIcs", () => {
     });
     expect(result).not.toContain("DESCRIPTION:");
     expect(result).toMatch(/DTSTAMP:\d{8}T\d{6}Z/);
+  });
+});
+
+describe("buildListingCalendarIcs", () => {
+  const ics = buildListingCalendarIcs({
+    listingId: "listing-1",
+    listingTitle: "Sunset Villa, Goa",
+    now: new Date("2026-12-24T10:00:00.000Z"),
+    events: [
+      {
+        id: "booking-1",
+        type: "BOOKING",
+        startDate: "2027-01-10",
+        endDate: "2027-01-13",
+        summary: "Booking RH-ABC123 — Priya Sharma",
+        description: "3 nights · Confirmed",
+        reference: "RH-ABC123",
+      },
+      {
+        id: "booking-2",
+        type: "BOOKING",
+        startDate: "2027-01-20",
+        endDate: "2027-01-22",
+        summary: "Pending hold RH-PEND01",
+        reference: "RH-PEND01",
+        tentative: true,
+      },
+      {
+        id: "block-1",
+        type: "BLOCK",
+        startDate: "2027-02-01",
+        endDate: "2027-02-04",
+        summary: "Blocked — Maintenance",
+        description: "Painting and repairs",
+      },
+    ],
+  });
+  const lines = ics.split("\r\n");
+
+  it("builds an all-day VCALENDAR with IST timezone metadata", () => {
+    expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(lines).toContain("PRODID:-//RoHouse//Listing Calendar//EN");
+    expect(lines).toContain("X-WR-TIMEZONE:Asia/Kolkata");
+    expect(ics.replace(/\r\n/g, "")).not.toContain("\n");
+    expect(lines.filter((line) => line === "BEGIN:VEVENT")).toHaveLength(3);
+    expect(lines.filter((line) => line === "END:VEVENT")).toHaveLength(3);
+  });
+
+  it("writes VALUE=DATE events with exclusive end dates", () => {
+    expect(lines).toContain("DTSTART;VALUE=DATE:20270110");
+    expect(lines).toContain("DTEND;VALUE=DATE:20270113");
+    expect(lines).toContain("DTSTART;VALUE=DATE:20270201");
+    expect(lines).toContain("DTEND;VALUE=DATE:20270204");
+    expect(lines).toContain("DTSTAMP:20261224T100000Z");
+    expect(lines).toContain("X-WR-CALNAME:RoHouse — Sunset Villa\\, Goa");
+  });
+
+  it("marks pending holds tentative and carries type/reference metadata", () => {
+    expect(lines).toContain("UID:booking-1@rohouse.in");
+    expect(lines).toContain("X-ROHOUSE-TYPE:BOOKING");
+    expect(lines).toContain("X-ROHOUSE-REFERENCE:RH-ABC123");
+    expect(lines).toContain("SUMMARY:Booking RH-ABC123 — Priya Sharma");
+    expect(lines).toContain("DESCRIPTION:3 nights · Confirmed");
+    // Confirmed booking + block -> CONFIRMED; pending hold -> TENTATIVE.
+    expect(lines.filter((line) => line === "STATUS:CONFIRMED")).toHaveLength(2);
+    expect(lines.filter((line) => line === "STATUS:TENTATIVE")).toHaveLength(1);
+    expect(lines).toContain("X-ROHOUSE-TYPE:BLOCK");
+    expect(lines).toContain("SUMMARY:Blocked — Maintenance");
+    // Blocks have no reference line.
+    const blockStart = lines.indexOf("X-ROHOUSE-TYPE:BLOCK");
+    expect(lines.slice(blockStart - 2, blockStart + 2)).toEqual([
+      "DESCRIPTION:Painting and repairs",
+      "STATUS:CONFIRMED",
+      "X-ROHOUSE-TYPE:BLOCK",
+      "END:VEVENT",
+    ]);
+    expect(lines.indexOf("X-ROHOUSE-REFERENCE:RH-ABC123")).toBeLessThan(blockStart);
+  });
+
+  it("handles an empty event list and folds long lines", () => {
+    const empty = buildListingCalendarIcs({
+      listingId: "listing-1",
+      listingTitle: "Empty",
+      events: [],
+      now: new Date("2026-12-24T10:00:00.000Z"),
+    });
+    expect(empty).not.toContain("BEGIN:VEVENT");
+    expect(empty).toContain("END:VCALENDAR\r\n");
+
+    const long = buildListingCalendarIcs({
+      listingId: "listing-1",
+      listingTitle: "X".repeat(120),
+      events: [],
+      now: new Date("2026-12-24T10:00:00.000Z"),
+    });
+    for (const line of long.split("\r\n")) {
+      expect(line.length).toBeLessThanOrEqual(75);
+    }
   });
 });

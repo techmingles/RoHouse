@@ -50,16 +50,15 @@ type NavItem = {
   href: string;
   icon: typeof LayoutDashboard;
   exact?: boolean;
-  soon?: boolean;
 };
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
   { label: "Listings", href: "/admin/listings", icon: Building2 },
-  { label: "Bookings", href: "/admin/bookings", icon: CalendarCheck, soon: true },
-  { label: "Calendar", href: "/admin/calendar", icon: CalendarDays, soon: true },
-  { label: "Guests", href: "/admin/guests", icon: Users, soon: true },
-  { label: "Settings", href: "/admin/settings", icon: Settings, soon: true },
+  { label: "Bookings", href: "/admin/bookings", icon: CalendarCheck },
+  { label: "Calendar", href: "/admin/calendar", icon: CalendarDays },
+  { label: "Guests", href: "/admin/guests", icon: Users },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 const ROLE_LABEL: Record<AdminShellUser["role"], string> = {
@@ -116,11 +115,6 @@ function NavLinks({
               aria-hidden
             />
             <span className="flex-1">{item.label}</span>
-            {item.soon ? (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-                Soon
-              </span>
-            ) : null}
           </Link>
         );
       })}

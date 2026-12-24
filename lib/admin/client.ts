@@ -11,6 +11,8 @@ export type ApiFailure = {
   code: string | undefined;
   message: string;
   fields: ApiFieldError[];
+  /** Raw `error.details` object (e.g. `alternatives`, `booking`, `block`). */
+  details: Record<string, unknown>;
 };
 
 const FALLBACK_MESSAGE = "Something went wrong. Please try again.";
@@ -26,12 +28,13 @@ export async function readApiFailure(response: Response): Promise<ApiFailure> {
   let message = FALLBACK_MESSAGE;
   let code: string | undefined;
   let fields: ApiFieldError[] = [];
+  let details: Record<string, unknown> = {};
   try {
     const body = (await response.json()) as {
       error?: {
         code?: unknown;
         message?: unknown;
-        details?: { fields?: unknown };
+        details?: { fields?: unknown } & Record<string, unknown>;
       };
     };
     const error = body?.error;
@@ -39,14 +42,21 @@ export async function readApiFailure(response: Response): Promise<ApiFailure> {
       message = error.message;
     }
     if (typeof error?.code === "string") code = error.code;
-    const rawFields = error?.details?.fields;
+    if (
+      error?.details &&
+      typeof error.details === "object" &&
+      !Array.isArray(error.details)
+    ) {
+      details = error.details;
+    }
+    const rawFields = details.fields;
     if (Array.isArray(rawFields)) {
       fields = rawFields.filter(isFieldError);
     }
   } catch {
     // Non-JSON response (e.g. a proxy error page) - keep the fallback copy.
   }
-  return { status: response.status, code, message, fields };
+  return { status: response.status, code, message, fields, details };
 }
 
 /** `details.fields` -> `{ [path]: message }` (first message wins). */
@@ -76,6 +86,10 @@ export class AdminApiError extends Error {
 
   get status(): number {
     return this.failure.status;
+  }
+
+  get details(): Record<string, unknown> {
+    return this.failure.details;
   }
 }
 
@@ -117,6 +131,7 @@ export async function adminFetch<T>(
       code: "NETWORK",
       message: "We couldn't reach the server. Check your connection and try again.",
       fields: [],
+      details: {},
     });
   }
 

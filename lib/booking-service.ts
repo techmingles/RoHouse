@@ -19,6 +19,7 @@ import { evaluateCancellation, policyDetails } from "@/lib/booking-policy";
 import { PENDING_HOLD_MINUTES, type CancellationPolicyKey } from "@/lib/constants";
 import { buildBookingIcs } from "@/lib/ics";
 import { getPaymentProvider, type PaymentOrderInput } from "@/lib/payments";
+import { getWorkspaceFees } from "@/lib/admin/settings";
 import {
   sendBookingCancelledEmail,
   sendBookingConfirmedEmail,
@@ -93,17 +94,17 @@ function readErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
-function isRetryableConflict(error: unknown): boolean {
+export function isRetryableConflict(error: unknown): boolean {
   const code = readErrorCode(error);
   return code === "P2034" || code === "40001" || code === "40P01";
 }
 
-function isUniqueViolation(error: unknown): boolean {
+export function isUniqueViolation(error: unknown): boolean {
   const code = readErrorCode(error);
   return code === "P2002" || code === "23505";
 }
 
-function isExclusionViolation(error: unknown): boolean {
+export function isExclusionViolation(error: unknown): boolean {
   const code = readErrorCode(error);
   return code === "23P01";
 }
@@ -291,7 +292,8 @@ export async function quoteListingStay(params: {
   await expireStaleHolds(now, { listingId: listing.id });
 
   const { windowStart, windowEnd } = availabilityWindow(params.input);
-  const [bookings, blocks, overrides] = await Promise.all([
+  const [fees, bookings, blocks, overrides] = await Promise.all([
+    getWorkspaceFees(),
     prisma.booking.findMany({
       where: {
         listingId: listing.id,
@@ -327,6 +329,7 @@ export async function quoteListingStay(params: {
     blocks: toAvailabilityBlocks(blocks),
     input: params.input,
     now,
+    fees,
   });
 
   return mapStayQuoteResult(result);
@@ -395,6 +398,7 @@ export async function createBooking(
     return { ok: false, kind: "NOT_FOUND", message: "We couldn't find that stay." };
   }
   const listingId = initialListing.id;
+  const fees = await getWorkspaceFees();
 
   let created: {
     bookingId: string;
@@ -488,6 +492,7 @@ export async function createBooking(
               infants: input.infants,
             },
             now,
+            fees,
           });
 
           if (!stay.ok) {
