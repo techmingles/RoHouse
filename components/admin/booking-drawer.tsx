@@ -868,7 +868,7 @@ function BookingDrawerContent({
                         <p className="text-xs text-muted-foreground">
                           {event.description}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground/80">
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
                           {formatDateTimeIST(event.at)}
                         </p>
                       </div>

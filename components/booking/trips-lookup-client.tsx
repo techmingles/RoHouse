@@ -18,7 +18,7 @@ import type {
   PaymentStatusDto,
 } from "@/lib/booking-types";
 import { formatGuestsLabel } from "@/lib/guests";
-import { formatDateIST, formatDateRangeIST } from "@/lib/utils";
+import { formatDateIST, formatDateRangeIST, formatTimeLabel } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -332,7 +332,7 @@ function LookupResult({ booking }: { booking: BookingLookupResponse }) {
               {formatGuestsLabel(guests)}
             </dd>
             <dd className="mt-0.5 text-xs text-muted-foreground">
-              Check-in after {listing.checkInTime} IST
+              Check-in after {formatTimeLabel(listing.checkInTime)} IST
             </dd>
           </div>
           <div>

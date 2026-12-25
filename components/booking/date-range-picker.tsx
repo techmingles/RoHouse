@@ -82,7 +82,7 @@ export function DateRangePicker({
   className?: string;
 }) {
   const { selection, selectDate, clearDates } = useBooking();
-  // Resolve "today" on the client only (server snapshot is null â†’ no clock at prerender).
+  // Resolve "today" on the client only (server snapshot is null → no clock at prerender).
   const today = useSyncExternalStore(
     subscribeNoop,
     () => todayIsoIST(),
@@ -265,7 +265,7 @@ export function DateRangePicker({
             className="min-w-36 text-center text-base font-semibold"
             aria-live="polite"
           >
-            {month ? monthLabel(month) : "Loadingâ€¦"}
+            {month ? monthLabel(month) : "Loading…"}
           </p>
           <button
             type="button"
@@ -289,7 +289,7 @@ export function DateRangePicker({
           <>
             <p className="font-medium text-foreground">
               {formatDateRangeIST(selection.checkIn, selection.checkOut)}
-              {" Â· "}
+              {" · "}
               {nights} {nights === 1 ? "night" : "nights"}
             </p>
             <button
@@ -303,7 +303,7 @@ export function DateRangePicker({
         ) : selection.checkIn ? (
           <>
             <p className="text-muted-foreground">
-              Check-in {formatDateIST(selection.checkIn)} â€” now pick a check-out date.
+              Check-in {formatDateIST(selection.checkIn)} — now pick a check-out date.
             </p>
             <button
               type="button"
@@ -403,7 +403,7 @@ export function DateRangePicker({
                       title={
                         info
                           ? info.available
-                            ? `${formatINR(info.pricePaise)} per night${isOverride ? " Â· seasonal rate" : ""}`
+                            ? `${formatINR(info.pricePaise)} per night${isOverride ? " · seasonal rate" : ""}`
                             : (REASON_LABEL[info.reason] ?? "Unavailable")
                           : undefined
                       }
@@ -445,7 +445,7 @@ export function DateRangePicker({
                           available &&
                           "text-foreground hover:bg-muted",
                         !available &&
-                          "cursor-not-allowed text-muted-foreground/50 line-through",
+                          "cursor-not-allowed text-muted-foreground line-through",
                         isToday && !isSelected && "ring-1 ring-primary/50",
                       )}
                     >

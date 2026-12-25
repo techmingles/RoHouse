@@ -4,7 +4,10 @@ import { apiError, validationError } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { createMockPaymentSuccess, isMockPaymentMode } from "@/lib/payments";
 import { expireStaleHolds } from "@/lib/booking-service";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { normalizeReference } from "@/lib/validation/bookings";
+
+const RATE_LIMIT = { limit: 30, windowMs: 60_000 };
 
 const bodySchema = z.object({
   bookingReference: z.string().trim().min(1).max(40),
@@ -18,6 +21,16 @@ const bodySchema = z.object({
  * so the real POST /api/payments/verify signature check still runs.
  */
 export async function POST(request: Request) {
+  const limit = checkRateLimit(`payments-mock:${getClientIp(request)}`, RATE_LIMIT);
+  if (!limit.allowed) {
+    return apiError(
+      429,
+      "RATE_LIMITED",
+      "Too many payment attempts. Please try again shortly.",
+      { retryAfterSeconds: limit.retryAfterSeconds },
+    );
+  }
+
   if (!isMockPaymentMode()) {
     return apiError(
       404,

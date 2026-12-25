@@ -148,37 +148,43 @@ Estimates assume one focused developer. Multiply by ~1.6 if learning the stack c
 
 ---
 
-## Phase 7 — AI Booking Assistant (local LLM) (2–3 days)
+## Phase 7 — AI Booking Assistant (local LLM) (2–3 days) ✅ DONE
 
 Spec: `09-ai-booking-assistant.md`.
 
-- [ ] `lib/ai/provider.ts` — Ollama chat + tool-calling adapter (OpenAI-compatible fallback via env)
-- [ ] `lib/ai/tools.ts` — read-only domain tools: `lookupBooking`, `searchListings`, `checkAvailability`, `quotePrice`, `getListing`, `getCancellationPolicy`
-- [ ] Identity rule: booking lookup requires reference + matching email, or signed-in owner
-- [ ] `POST /api/assistant/chat` — SSE streaming, max 4 tool calls/turn, rate limit, redacted logs to `assistant_*`
-- [ ] System prompt with guardrails (no writes, no PII leakage, no invented data, prompt-injection resistance, English/₹)
-- [ ] `AssistantWidget` (floating trigger + panel/sheet, chips, streaming, CTA links, offline fallback)
-- [ ] Context-aware suggestion chips on listing detail, confirmation, lookup pages
-- [ ] Unit tests for tool access control (non-matching email → refusal, no data leak) + prompt-injection cases
-- [ ] `.env.example`: `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `ASSISTANT_ENABLED`; `ollama pull` documented in README
+- [x] `lib/ai/provider.ts` — Ollama chat + tool-calling adapter (OpenAI-compatible fallback via env) — all tool calls, per-call timeout and global concurrency cap (`ASSISTANT_MAX_CONCURRENT`, default 2); `isReachable()` probes `/api/tags`
+- [x] `lib/ai/tools.ts` — read-only domain tools: `lookupBooking`, `searchListings`, `checkAvailability`, `quotePrice`, `getListing`, `getCancellationPolicy`; built on `computeStayQuote`/`calculatePrice`/`evaluateCancellation` and workspace fees; unknown or write-style names return `null`
+- [x] Identity rule: booking lookup requires reference + matching email, or signed-in owner — wrong email returns `found:false` with no booking data or link; missing email from an anonymous guest returns `{ found:false, needsEmail:true }` (`needsEmailFor`); full address only for CONFIRMED bookings; PII never leaves the tool boundary
+- [x] `POST /api/assistant/chat` — SSE `token`/`tool`/`done`/`error` events, max 4 tool calls/turn (configurable, clamped to 8; final text-only pass), per-IP rate limit (20 per 10 min, `429 RATE_LIMITED` + `Retry-After`), redacted `assistant_*` logs with session ownership (`rh_assistant_sid` cookie for guests, `user:<id>` for signed-in users; foreign conversation ids start a fresh conversation); pre-stream 422/429/503 JSON errors
+- [x] System prompt with guardrails (no writes, no PII leakage, no invented data, prompt-injection resistance, English/₹) — `lib/ai/{prompt,knowledge,safety,faq}.ts`; prompt-injection attempts short-circuit with zero provider calls; output links restricted to safe internal routes (max 2, booking link prioritized)
+- [x] `AssistantWidget` (floating trigger + panel/sheet, chips, streaming, CTA links, offline fallback) — lazy-loaded in public + marketing layouts; fallback message + static FAQ when disabled/unreachable/rate-limited
+- [x] Context-aware suggestion chips on listing detail, confirmation, lookup pages — `deriveAssistantContext` derives page, listing slug and booking reference from the pathname
+- [x] Unit tests for tool access control (non-matching email → refusal, no data leak) + prompt-injection cases — 127 new tests across `tests/unit/assistant-{safety,tools,agent,provider,admin-route}.test.ts`
+- [x] `.env.example`: `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `ASSISTANT_ENABLED`; `ollama pull` documented in README — also `LLM_PROVIDER`, `OLLAMA_TIMEOUT_MS`, `OPENAI_COMPAT_*`, `ASSISTANT_MAX_TOOL_CALLS`, `ASSISTANT_MAX_OUTPUT_TOKENS`, `ASSISTANT_RATE_LIMIT_PER_10MIN`, `ASSISTANT_MAX_CONCURRENT`
+
+**Also added:** `GET /api/health` (`{ ok, db, assistant, version }`, 200/503, `no-store`), ADMIN-only QA log page `/admin/assistant` + `GET /api/admin/assistant/conversations` (re-redacts content/tool args), and an "Assistant logs" admin nav item.
 
 **Done when:** a guest can ask "Is RH-7F3K9Q confirmed and what's the cancellation policy?" and get a correct, grounded answer from the local model; asking for a booking with a wrong email leaks nothing; assistant performs no writes. Works with Ollama stopped → clean fallback message.
 
+**Verified:** `npm run lint` ✓ (0 problems) · `npm run typecheck` ✓ · `npm run test` ✓ (420/420 across 23 files; 127 new Phase 7 tests) · `npm run format:check` ✓ · `npm run build` ✓ (includes `/admin/assistant`, `/api/assistant/chat`, `/api/admin/assistant/conversations`, `/api/health`). Runtime smoke against `next start` + a fake Ollama HTTP server **13/13 passing**: health 200 `{ok:true,db:true,assistant:true,version:"0.1.0"}`; invalid JSON/schema 422 `VALIDATION_ERROR`; SSE turn streamed `tool` ×2 → `token` ×3 → `done` with booking/listing links and `Set-Cookie rh_assistant_sid` (HttpOnly, SameSite=Lax, 30 days); follow-up with the cookie + `conversationId` reused the conversation and forwarded prior turns as provider history; foreign conversation id started a fresh conversation; 4th request in a 3-limit bucket returned 429 `RATE_LIMITED` + `Retry-After`; `/api/admin/assistant/conversations` → 401 and `/admin/assistant` → 307 to `/admin/login`; stored DB rows redacted (`[email]`, `[phone]`, lookup `tool_args.email: "[email]"`, no raw values); unreachable Ollama → 503 `ASSISTANT_UNAVAILABLE`; `ASSISTANT_ENABLED=false` → health `assistant:false` + 503 `ASSISTANT_UNAVAILABLE`. Smoke rows cleaned up (0 conversations / 0 messages), user's Ollama on port 11434 untouched.
+
 ---
 
-## Phase 8 — Polish & Hardening (3–4 days)
+## Phase 8 — Polish & Hardening (3–4 days) ✅ DONE
 
-- [ ] Responsive audit at 360/768/1024/1440 on all pages
-- [ ] Accessibility audit: keyboard pass, axe-core, focus order, labels, contrast
-- [ ] Empty/error/loading states everywhere
-- [ ] Image optimization check + `sizes` correctness
-- [ ] Security pass: guards on all admin routes, rate limits, headers, upload validation
-- [ ] Performance: bundle analysis, lazy-load calendar/gallery, font preload
-- [ ] Copy pass on all microcopy
-- [ ] Metadata/OG for every public page
-- [ ] README complete: setup, env, seed, demo creds, architecture notes
+- [x] Responsive audit at 360/768/1024/1440 on all pages
+- [x] Accessibility audit: keyboard pass, axe-core, focus order, labels, contrast
+- [x] Empty/error/loading states everywhere
+- [x] Image optimization check + `sizes` correctness
+- [x] Security pass: guards on all admin routes, rate limits, headers, upload validation
+- [x] Performance: bundle analysis, lazy-load calendar/gallery, font preload
+- [x] Copy pass on all microcopy
+- [x] Metadata/OG for every public page
+- [x] README complete: setup, env, seed, demo creds, architecture notes
 
 **Done when:** the acceptance checklist in `prompt.md` §11 is fully ticked.
+
+**Verified:** `npm run lint` ✓ (0 problems) · `npm run typecheck` ✓ · `npm run test` ✓ (423/423 across 24 files; `tests/unit/seo.test.ts` + `PriceQuote.serviceFeePct`/`taxPct` assertions in `booking-quote.test.ts`) · `npm run format:check` ✓ · `npm run build` ✓. Runtime Playwright + axe-core audit against `next start` on port 3100: all 21 pages (13 public — `/`, `/search`, listing detail, six new info pages `/how-it-works`, `/about`, `/help`, `/cancellation-policies`, `/privacy`, `/terms`, plus `/trips/lookup`, confirmation, checkout, `/admin/login` — and 8 admin pages) returned 200 with 0 console errors, **0 axe violations at 1440 px and 360 px**, and no horizontal overflow at 360/768/1024/1440. Dynamic states audited: mobile menu dialog (solid white card, foreground ink, Tab focus trap, Escape restores focus, 0 axe), lazy-loaded calendar (Dec 2026 → Jan 2027, 0 axe), lazy lightbox (opens/closes, 0 axe) and admin booking drawer (opens/closes on Escape, 0 axe). Keyboard/content checks: skip link moves focus to `#main`; trips lookup and checkout show lowercase 12-hour IST times (`1:00 pm` / `11:00 am`) and no raw `13:00`; fee/tax labels come from the server quote (`Service fee (12%)`, total `₹15,920`); overlay header CTA is solid white with foreground ink; all 18 footer links return 200. Hardening added: primary `#b0432c` / hover `#8f3524` / warning `#855512` (dark warning `#e0a23f`) contrast tokens with solid `hover:bg-primary-hover` buttons/badges, `role="img"` revenue chart, named landmarks (`Admin sidebar`, `Price breakdown`, `Stay pricing`, `Stay pricing and booking`; wizard step nav moved from `<aside>` to `<div>`), `role="link"` disabled pagination spans and full-ink unavailable calendar days; `pageMetadata()` emits canonical + Open Graph + Twitter cards for every public page, root site cards render from `lib/og-image.tsx` (`/opengraph-image`, `/twitter-image` all 200 `image/png`), listing pages keep hashed per-listing OG/Twitter images and sitemap lists 20 URLs incl. the info pages; CSP (`frame-ancestors 'none'; base-uri 'self'; object-src 'none'`) plus HSTS/X-Frame-Options/nosniff/Referrer-Policy/Permissions-Policy verified on responses; 30/min/IP rate limits on `/api/payments/verify`, `/api/payments/mock` and `/api/bookings/[reference]/ics` returned 429 `RATE_LIMITED` with `retryAfterSeconds: 60` at request 31; `/api/health` 200 `{ ok: true, db: true, assistant: true, version: "0.1.0" }`; `/api/listings/[slug]/price` returned `serviceFeePct: 12, taxPct: 0`. Runtime audit caught and fixed 5 initial axe color-contrast findings plus admin contrast/landmark/menu issues.
 
 ---
 

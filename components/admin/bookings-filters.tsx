@@ -129,7 +129,7 @@ export function BookingsFilters({
                     className={cn(
                       "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
                       active
-                        ? "bg-primary-foreground/20 text-primary-foreground"
+                        ? "bg-primary-hover text-primary-foreground"
                         : "bg-muted text-muted-foreground",
                     )}
                   >

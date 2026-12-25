@@ -16,11 +16,11 @@
   --ink: #1c1917;
   --ink-muted: #6b6560;
   --border: #e7e1d8;
-  --primary: #c4553b;
-  --primary-hover: #a9452e;
+  --primary: #b0432c;
+  --primary-hover: #8f3524;
   --primary-soft: #fbede8;
   --success: #3f6b4f;
-  --warning: #b7791f;
+  --warning: #855512;
   --info: #2c5f7c;
   --danger: #b3261e;
 
@@ -73,6 +73,7 @@
   --primary: #e07a5f;
   --primary-hover: #e98f77;
   --primary-soft: #3a241e;
+  --warning: #e0a23f;
   --background: var(--bg);
   --foreground: var(--ink);
   --card: var(--surface);

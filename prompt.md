@@ -291,20 +291,20 @@ At the end of each phase, the app must build and the completed flows must be dem
 
 ## 11. Acceptance Criteria (definition of done)
 
-- [ ] A guest can search by destination, dates, guests, price, and amenities, and the URL reflects all filters.
-- [ ] Search never returns a listing that is unavailable for the full requested range.
-- [ ] Listing pages show gallery, amenities, map area, cancellation policy, and a live price breakdown.
-- [ ] The calendar disables booked/blocked dates, enforces min/max nights, and shows per-date pricing.
-- [ ] A booking can be created, paid via Razorpay test mode (INR), and confirmed; it appears in admin and blocks the calendar.
-- [ ] All prices display in ₹ with Indian digit grouping (`en-IN`); phone fields accept Indian mobile numbers.
-- [ ] Concurrent booking attempts cannot double-book the same dates; the loser receives a clear `409` message.
-- [ ] Admin can create, edit, publish, unpublish, duplicate, and archive listings.
-- [ ] Admin can block/unblock date ranges and create manual bookings.
-- [ ] Admin routes are inaccessible without the correct role, including direct API calls.
-- [ ] The AI assistant answers booking/availability/price/policy questions from live data via the local model; a wrong email for a booking reference reveals nothing; it performs no writes; it degrades gracefully when the model is offline.
-- [ ] All pages are usable at 360 px, and the key flows are keyboard-operable.
-- [ ] `lint`, `typecheck`, `test`, and `build` pass; seed data loads with one command.
-- [ ] README documents setup, env vars, seeding, and demo credentials.
+- [x] A guest can search by destination, dates, guests, price, and amenities, and the URL reflects all filters.
+- [x] Search never returns a listing that is unavailable for the full requested range.
+- [x] Listing pages show gallery, amenities, map area, cancellation policy, and a live price breakdown.
+- [x] The calendar disables booked/blocked dates, enforces min/max nights, and shows per-date pricing.
+- [x] A booking can be created, paid via Razorpay test mode (INR), and confirmed; it appears in admin and blocks the calendar.
+- [x] All prices display in ₹ with Indian digit grouping (`en-IN`); phone fields accept Indian mobile numbers.
+- [x] Concurrent booking attempts cannot double-book the same dates; the loser receives a clear `409` message.
+- [x] Admin can create, edit, publish, unpublish, duplicate, and archive listings.
+- [x] Admin can block/unblock date ranges and create manual bookings.
+- [x] Admin routes are inaccessible without the correct role, including direct API calls.
+- [x] The AI assistant answers booking/availability/price/policy questions from live data via the local model; a wrong email for a booking reference reveals nothing; it performs no writes; it degrades gracefully when the model is offline.
+- [x] All pages are usable at 360 px, and the key flows are keyboard-operable.
+- [x] `lint`, `typecheck`, `test`, and `build` pass; seed data loads with one command.
+- [x] README documents setup, env vars, seeding, and demo credentials.
 
 ---
 

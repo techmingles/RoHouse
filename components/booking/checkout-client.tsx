@@ -22,22 +22,19 @@ import type {
   CreateBookingResponse,
   GuestCountsDto,
 } from "@/lib/booking-types";
-import {
-  CANCELLATION_POLICIES,
-  DEFAULT_SERVICE_FEE_PCT,
-  DEFAULT_TAX_PCT,
-} from "@/lib/constants";
+import { CANCELLATION_POLICIES } from "@/lib/constants";
 import {
   formatDateRangeIST,
   formatDateTimeIST,
   formatINR,
+  formatTimeLabel,
   nightsBetween,
   normalizeIndianPhone,
 } from "@/lib/utils";
 import { clampGuests, formatGuestsLabel } from "@/lib/guests";
 import { launchRazorpayCheckout, completeMockPayment } from "@/lib/client-payments";
 import { BookingProvider, useBooking } from "@/components/booking/booking-context";
-import { DateRangePicker } from "@/components/booking/date-range-picker";
+import { DateRangePicker } from "@/components/booking/date-range-picker-lazy";
 import { usePriceQuote } from "@/components/booking/use-price-quote";
 import { GuestStepper } from "@/components/search/guest-stepper";
 import { Button } from "@/components/ui/button";
@@ -582,8 +579,8 @@ export function CheckoutClient({
             </div>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
               <span>
-                Check-in after {listing.checkInTime} IST · check-out before{" "}
-                {listing.checkOutTime} IST
+                Check-in after {formatTimeLabel(listing.checkInTime)} IST · check-out
+                before {formatTimeLabel(listing.checkOutTime)} IST
               </span>
               <span>
                 {listing.minNights}-night minimum
@@ -812,7 +809,7 @@ export function CheckoutClient({
         </div>
 
         {/* Price panel */}
-        <aside className="lg:col-span-5">
+        <aside aria-label="Price breakdown" className="lg:col-span-5">
           <div className="flex flex-col gap-4 lg:sticky lg:top-24">
             <section
               aria-labelledby="price-heading"
@@ -889,12 +886,12 @@ export function CheckoutClient({
                       />
                     )}
                     <PriceRow
-                      label={`Service fee (${DEFAULT_SERVICE_FEE_PCT}%)`}
+                      label={`Service fee (${quote.serviceFeePct}%)`}
                       value={formatINR(quote.serviceFeePaise)}
                     />
                     {quote.taxPaise > 0 && (
                       <PriceRow
-                        label={`Tax (${DEFAULT_TAX_PCT}%)`}
+                        label={`Tax (${quote.taxPct}%)`}
                         value={formatINR(quote.taxPaise)}
                       />
                     )}

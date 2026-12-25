@@ -293,7 +293,7 @@ async function PreviewContent({ params }: { params: PageProps["params"] }) {
             </section>
           </div>
 
-          <aside className="lg:col-span-4">
+          <aside aria-label="Stay pricing" className="lg:col-span-4">
             <div className="sticky top-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
               <p className="text-2xl font-semibold text-foreground">
                 {formatINR(listing.basePricePaise)}

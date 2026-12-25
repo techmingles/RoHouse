@@ -1,0 +1,1848 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoHouse — Application Documentation</title>
+    <meta
+      name="description"
+      content="RoHouse application documentation: product overview, implemented features, architecture, data model, API reference, AI booking assistant, security, setup, testing and operations."
+    />
+    <style>
+      :root {
+        --bg: #faf7f2;
+        --surface: #ffffff;
+        --muted: #f3eee7;
+        --ink: #1c1917;
+        --muted-ink: #6b6560;
+        --border: #e7e1d8;
+        --primary: #c4553b;
+        --primary-dark: #a9452e;
+        --primary-soft: #fbede8;
+        --success: #3f6b4f;
+        --warning: #b7791f;
+        --info: #2c5f7c;
+        --danger: #b3261e;
+        --radius: 14px;
+        --shadow: 0 10px 30px rgba(28, 25, 23, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 24px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+          Arial, sans-serif;
+        line-height: 1.6;
+        font-size: 15px;
+      }
+      a {
+        color: var(--primary-dark);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 290px minmax(0, 1fr);
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background: #1c1917;
+        color: #f5f1ea;
+        padding: 28px 22px 36px;
+      }
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--primary);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 17px;
+      }
+      .brand-name {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .brand-sub {
+        color: #b3aaa0;
+        font-size: 12px;
+        margin: 0 0 22px;
+      }
+      .toc-title {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 10.5px;
+        color: #b3aaa0;
+        margin: 0 0 10px;
+        font-weight: 700;
+      }
+      .toc {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .toc a {
+        display: flex;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        color: #e9e2d8;
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .toc a:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+      }
+      .toc .num {
+        color: #e07a5f;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        min-width: 18px;
+      }
+      .sidebar-meta {
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 12px;
+        color: #b3aaa0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .sidebar-meta strong {
+        color: #f5f1ea;
+        font-weight: 600;
+      }
+      .content {
+        min-width: 0;
+        padding: 32px clamp(20px, 4vw, 56px) 64px;
+      }
+      .doc {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      .hero {
+        background: linear-gradient(135deg, #1c1917 0%, #3a241e 55%, #a9452e 100%);
+        color: #fff;
+        border-radius: 22px;
+        padding: 40px clamp(24px, 4vw, 48px);
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -70px;
+        top: -80px;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(circle at center, rgba(224, 122, 95, 0.55), transparent 65%);
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 8px;
+      }
+      .hero .eyebrow {
+        color: #f3b6a4;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 44px);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+        font-weight: 800;
+      }
+      .hero p.lead {
+        font-size: 17px;
+        color: #e9e2d8;
+        max-width: 680px;
+        margin: 0 0 22px;
+      }
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        position: relative;
+        z-index: 1;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+        border: 1px solid #f2d6cb;
+      }
+      .hero .pill {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .pill.ok {
+        background: #e8f1eb;
+        color: var(--success);
+        border-color: #cfe2d4;
+      }
+      .pill.warn {
+        background: #fdf3e3;
+        color: var(--warning);
+        border-color: #f3dfbd;
+      }
+      .pill.info {
+        background: #e8f0f5;
+        color: var(--info);
+        border-color: #cbdeea;
+      }
+      section {
+        margin-top: 42px;
+      }
+      h2 {
+        font-size: 26px;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        margin: 0 0 6px;
+        font-weight: 750;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      h2 .sec-num {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        flex: 0 0 auto;
+      }
+      h3 {
+        font-size: 18px;
+        margin: 26px 0 8px;
+        letter-spacing: -0.01em;
+      }
+      h4 {
+        font-size: 15px;
+        margin: 18px 0 6px;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      ul,
+      ol {
+        margin: 0 0 14px;
+        padding-left: 22px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      .lead-muted {
+        color: var(--muted-ink);
+        font-size: 15.5px;
+        max-width: 820px;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 0.88em;
+        background: var(--muted);
+        padding: 1px 5px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        color: #3a241e;
+        word-break: break-word;
+      }
+      pre {
+        background: #1c1917;
+        color: #f5f1ea;
+        padding: 16px 18px;
+        border-radius: 12px;
+        overflow-x: auto;
+        font-size: 12.5px;
+        line-height: 1.55;
+        margin: 12px 0 18px;
+        border: 1px solid #2c2724;
+      }
+      pre code {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+        word-break: normal;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+        margin: 14px 0 18px;
+      }
+      .grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .grid.cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
+      }
+      .card h4 {
+        margin: 0 0 4px;
+        font-size: 14px;
+      }
+      .card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted-ink);
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+      }
+      .stat .k {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        color: var(--primary-dark);
+      }
+      .stat .v {
+        font-size: 12px;
+        color: var(--muted-ink);
+        margin-top: 3px;
+        font-weight: 500;
+      }
+      .callout {
+        border-left: 4px solid var(--info);
+        background: #f2f7fa;
+        border-radius: 0 10px 10px 0;
+        padding: 12px 16px;
+        margin: 14px 0 18px;
+        font-size: 14px;
+      }
+      .callout strong {
+        font-weight: 700;
+      }
+      .callout.warn {
+        border-left-color: var(--warning);
+        background: #fdf8ef;
+      }
+      .callout.ok {
+        border-left-color: var(--success);
+        background: #f1f7f3;
+      }
+      .callout.danger {
+        border-left-color: var(--danger);
+        background: #fbefee;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        margin: 12px 0 18px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        background: var(--muted);
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #575049;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr:nth-child(even) {
+        background: #fcfaf7;
+      }
+      td code {
+        white-space: nowrap;
+      }
+      .tag {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        background: var(--muted);
+        color: #575049;
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .tag.get {
+        background: #e8f1eb;
+        color: #2f5a3f;
+        border-color: #cfe2d4;
+      }
+      .tag.post {
+        background: #fbede8;
+        color: #a9452e;
+        border-color: #f2d6cb;
+      }
+      .tag.patch {
+        background: #fdf3e3;
+        color: #8a5a14;
+        border-color: #f3dfbd;
+      }
+      .tag.delete {
+        background: #fbefee;
+        color: #8e1f19;
+        border-color: #ecc9c6;
+      }
+      .tag.admin {
+        background: #efeaf5;
+        color: #5b3f86;
+        border-color: #ded3ef;
+      }
+      .steps {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .steps li {
+        counter-increment: step;
+        position: relative;
+        padding: 12px 16px 12px 52px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 14px;
+      }
+      .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 14px;
+        top: 12px;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .steps li strong {
+        display: block;
+        font-weight: 650;
+        margin-bottom: 1px;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .doc-footer {
+        margin-top: 48px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        color: var(--muted-ink);
+        font-size: 12.5px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: static;
+          height: auto;
+          padding: 18px 20px;
+        }
+        .toc {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        }
+        .sidebar-meta {
+          display: none;
+        }
+        .grid.cols-4 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .grid.cols-3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 640px) {
+        .grid.cols-2,
+        .grid.cols-3,
+        .grid.cols-4,
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+        .content {
+          padding: 20px 16px 40px;
+        }
+        .hero {
+          border-radius: 16px;
+          padding: 28px 20px;
+        }
+        h2 {
+          font-size: 22px;
+        }
+        body {
+          font-size: 14px;
+        }
+      }
+      @media print {
+        .layout {
+          display: block;
+        }
+        .sidebar {
+          display: none;
+        }
+        .content {
+          padding: 0;
+        }
+        .hero {
+          box-shadow: none;
+          border-radius: 12px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        body {
+          background: #fff;
+          font-size: 11pt;
+        }
+        .table-wrap {
+          overflow: visible;
+        }
+        pre {
+          white-space: pre-wrap;
+        }
+        section {
+          page-break-inside: auto;
+        }
+        h2,
+        h3,
+        h4 {
+          page-break-after: avoid;
+        }
+        tr {
+          page-break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">R</div>
+          <div class="brand-name">RoHouse</div>
+        </div>
+        <p class="brand-sub">Find your next stay.</p>
+        <p class="toc-title">Application documentation</p>
+        <nav aria-label="Table of contents">
+          <ol class="toc">
+            <li><a href="#overview"><span class="num">1</span> Executive summary</a></li>
+            <li><a href="#features"><span class="num">2</span> Implemented features</a></li>
+            <li><a href="#architecture"><span class="num">3</span> Architecture &amp; stack</a></li>
+            <li><a href="#data-model"><span class="num">4</span> Data model &amp; rules</a></li>
+            <li><a href="#flows"><span class="num">5</span> User flows</a></li>
+            <li><a href="#api"><span class="num">6</span> API reference</a></li>
+            <li><a href="#assistant"><span class="num">7</span> AI booking assistant</a></li>
+            <li><a href="#security"><span class="num">8</span> Security &amp; reliability</a></li>
+            <li><a href="#setup"><span class="num">9</span> Configuration &amp; setup</a></li>
+            <li><a href="#testing"><span class="num">10</span> Testing &amp; verification</a></li>
+            <li><a href="#deployment"><span class="num">11</span> Deployment &amp; operations</a></li>
+            <li><a href="#roadmap"><span class="num">12</span> Roadmap &amp; limitations</a></li>
+            <li><a href="#glossary"><span class="num">13</span> Glossary</a></li>
+          </ol>
+        </nav>
+        <div class="sidebar-meta">
+          <span><strong>Version</strong> 0.1.0</span>
+          <span><strong>Updated</strong> 25 December 2026</span>
+          <span><strong>Status</strong> Phases 0–8 complete</span>
+          <span><strong>Next</strong> Phase 9 — Test &amp; deploy</span>
+        </div>
+      </aside>
+
+      <main class="content">
+        <article class="doc">
+          <header class="hero">
+            <p class="eyebrow">Application Documentation · v0.1.0</p>
+            <h1>RoHouse</h1>
+            <p class="lead">
+              An India-first short-term vacation rental marketplace with transparent ₹ pricing,
+              live availability, a property-manager console and a self-hosted, read-only AI
+              booking assistant.
+            </p>
+            <div class="hero-meta">
+              <span class="pill">Phases 0–8 complete</span>
+              <span class="pill">423 unit tests passing</span>
+              <span class="pill">Next.js 16 · Prisma 7 · PostgreSQL 16</span>
+              <span class="pill">Updated 25 Dec 2026</span>
+            </div>
+          </header>
+
+          <section id="overview">
+            <p class="eyebrow">Section 1</p>
+            <h2><span class="sec-num">1</span> Executive summary</h2>
+            <p class="lead-muted">
+              RoHouse helps travellers discover verified apartments, villas and lofts across Goa,
+              Mumbai, Jaipur and Manali, understand the full price up front, and book without
+              double-booking risk. Property managers run listings, pricing, availability, bookings,
+              guests and workspace settings from one admin console. Guests can also ask
+              <strong>“Ask RoHouse”</strong>, a read-only AI assistant grounded in the same live
+              data and business rules as the public site.
+            </p>
+
+            <div class="grid cols-4">
+              <div class="stat"><div class="k">8 / 9</div><div class="v">Implementation phases complete</div></div>
+              <div class="stat"><div class="k">423</div><div class="v">Unit tests passing (24 files)</div></div>
+              <div class="stat"><div class="k">14</div><div class="v">Seeded listings (12 published, 2 drafts)</div></div>
+              <div class="stat"><div class="k">6</div><div class="v">Read-only AI assistant tools</div></div>
+            </div>
+
+            <h3>What the application does</h3>
+            <div class="grid cols-3">
+              <div class="card">
+                <h4>For guests</h4>
+                <p>
+                  Search with URL-synced filters, explore rich listing pages with galleries,
+                  availability calendars and live server-priced quotes, hold dates for 15 minutes,
+                  pay via Razorpay or the built-in mock checkout, download an .ics invite, look up
+                  a trip with reference + email, and self-cancel within policy.
+                </p>
+              </div>
+              <div class="card">
+                <h4>For property managers</h4>
+                <p>
+                  Sign in to an ADMIN/MANAGER console with a dashboard, an 8-step listing wizard
+                  with photo uploads and seasonal overrides, a bookings drawer with confirm /
+                  complete / modify / cancel actions, a drag-select availability calendar, guest
+                  aggregates, workspace fees/GST settings and audit logs.
+                </p>
+              </div>
+              <div class="card">
+                <h4>For support &amp; operations</h4>
+                <p>
+                  “Ask RoHouse” answers listing, pricing, availability, policy and booking-status
+                  questions over SSE with guardrails, redacted conversation logs and an ADMIN-only
+                  QA view. A health endpoint, security headers, rate limits and cron expiry of
+                  stale holds support day-two operations.
+                </p>
+              </div>
+            </div>
+
+            <div class="callout ok">
+              <strong>Current status:</strong> Phases 0–8 are implemented and verified with green
+              <code>lint</code>, <code>typecheck</code>, <code>test</code> (423 tests in 24 files),
+              <code>format:check</code> and <code>build</code>, plus runtime smoke checks and a
+              Playwright + axe-core browser audit against <code>next start</code>. Phase 9 (full
+              E2E suite, CI/CD and deployment) remains.
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Principle</th><th>How it is enforced</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>No double bookings</strong></td><td>Half-open date ranges, serializable booking transactions with a row lock, and PostgreSQL exclusion constraints (<code>bookings_no_overlap</code>, <code>blocks_no_overlap</code>).</td></tr>
+                  <tr><td><strong>Transparent pricing</strong></td><td>All prices are integer paise computed by one pure pricing engine (<code>lib/pricing.ts</code> + <code>lib/booking-quote.ts</code>) on the server; clients never supply totals.</td></tr>
+                  <tr><td><strong>India-first locale</strong></td><td>INR (₹) with <code>en-IN</code> formatting, IST dates/times (<code>Asia/Kolkata</code>), +91 phone normalisation, UPI/cards/netbanking via Razorpay.</td></tr>
+                  <tr><td><strong>Least-privilege admin</strong></td><td>Auth.js JWT sessions for ADMIN/MANAGER only, proxy + route + page guards, workspace settings ADMIN-only, assistant logs ADMIN-only, audit logs on mutations.</td></tr>
+                  <tr><td><strong>Grounded AI, no writes</strong></td><td>Six read-only tools, identity checks for booking lookups, prompt-injection refusal, PII redaction, safe internal links, bounded tool calls and offline fallback.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="features">
+            <p class="eyebrow">Section 2</p>
+            <h2><span class="sec-num">2</span> Implemented features</h2>
+
+            <h3>2.1 Guest experience (public / marketing)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Area</th><th>Route</th><th>Implemented behaviour</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Home</strong></td>
+                    <td><code>/</code></td>
+                    <td>Hero with destination/date/guest search, featured stays, destination cards for Goa, Mumbai, Jaipur and Manali, trust strip, “How it works” and footer.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Search &amp; filters</strong></td>
+                    <td><code>/search</code></td>
+                    <td>Server-rendered results with URL-canonical filter state: destination, check-in/check-out, guests (adults/children/infants), price range, property type, bedrooms, bathrooms, amenities, sorting and pagination. Includes skeletons, empty state, invalid-filter handling and facet counts.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Listing detail</strong></td>
+                    <td><code>/listings/[slug]</code></td>
+                    <td>Photo gallery with lazy-loaded lightbox and keyboard/touch carousel, host card, amenities grid, lazy-loaded availability calendar, live price panel with date/guest pickers, mobile reserve bar, review/rating summary, JSON-LD structured data, OG/Twitter images, per-listing metadata and 404 handling.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Checkout</strong></td>
+                    <td><code>/book/[listingId]</code></td>
+                    <td>Guest details form with +91 phone normalisation, policy acknowledgement, live server-authoritative quote, 409 conflict banner with alternative dates, and 15-minute PENDING holds.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Payments</strong></td>
+                    <td>Checkout + APIs</td>
+                    <td>Razorpay Orders + Checkout when test keys are configured; built-in mock/test checkout when keys are placeholders. Server-side signature verification and webhook handling for captured, failed and refund events, with idempotent webhook event storage.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Confirmation</strong></td>
+                    <td><code>/booking/[reference]</code></td>
+                    <td>Booking summary, payment state, confirmation timeline, guest actions and an <code>.ics</code> calendar download. Booking emails are sent through Resend when configured or written to <code>dev-mail/</code> in development.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Trips lookup</strong></td>
+                    <td><code>/trips/lookup</code></td>
+                    <td>Look up a booking with its reference and the email used to book (case-insensitive, rate limited). Shows status, stay details and self-cancel eligibility.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Self-cancel</strong></td>
+                    <td>Booking page / API</td>
+                    <td>Guests can cancel before check-in when the listing policy allows it; refund eligibility follows the FLEXIBLE / MODERATE / STRICT rules (refunds recorded as intent in v1).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ask RoHouse</strong></td>
+                    <td>Floating widget on public + marketing layouts</td>
+                    <td>Lazy-loaded assistant widget with streaming answers, context-aware suggestion chips, CTA links, tool activity status and offline FAQ fallback.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Info pages</strong></td>
+                    <td><code>/how-it-works</code>, <code>/about</code>, <code>/help</code>, <code>/cancellation-policies</code>, <code>/privacy</code>, <code>/terms</code></td>
+                    <td>Static guest-facing help and legal pages linked from the footer and sitemap, each with canonical URL, Open Graph/Twitter metadata and the shared public shell.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SEO &amp; discovery</strong></td>
+                    <td><code>sitemap.ts</code>, <code>robots.ts</code></td>
+                    <td>Canonical URL helpers (<code>pageMetadata()</code> emits explicit canonical, Open Graph and Twitter cards for every public page), dynamic root site cards (<code>/opengraph-image</code>, <code>/twitter-image</code>) plus hashed per-listing images, sitemap of 20 URLs (published listings + info pages), robots rules and JSON-LD.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>2.2 Property-manager admin console</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Area</th><th>Route</th><th>Implemented behaviour</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Authentication</strong></td>
+                    <td><code>/admin/login</code></td>
+                    <td>Credentials sign-in restricted to ADMIN and MANAGER roles (OWNER/GUEST rejected with <code>not_authorised</code>). Scrypt password hashes, 8-hour JWT sessions, per-IP sign-in rate limit (10 attempts / 10 minutes), dedicated error codes (<code>invalid_credentials</code>, <code>not_authorised</code>, <code>rate_limited</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dashboard</strong></td>
+                    <td><code>/admin</code></td>
+                    <td>KPI cards, revenue and occupancy charts (Recharts), upcoming check-ins, recent bookings and quick links. Data from <code>GET /api/admin/stats</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Listings</strong></td>
+                    <td><code>/admin/listings</code></td>
+                    <td>Searchable/filterable table by status and city with Publish, Unpublish, Duplicate (as draft) and Archive/Delete actions. Delete is bookings-aware (archives when bookings exist). Every mutation writes an audit log in the same transaction.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Listing wizard</strong></td>
+                    <td><code>/admin/listings/new</code>, <code>/admin/listings/[id]/edit</code></td>
+                    <td>8-step wizard — Basics, Location, Capacity, Pricing, Photos, Amenities, Rules &amp; seasons, Review. Per-step validation, ~1.5 s autosave, publish checklist with 422 field gating, seasonal price overrides, availability blocks, duplicate/preview actions.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Photos</strong></td>
+                    <td>Wizard + image APIs</td>
+                    <td>Drag-and-drop uploader for JPG, PNG, WebP and AVIF up to 10 MB (max 12 images per listing), cover selection, reordering, alt text and deletion. Files are validated by MIME + magic bytes/dimensions and served through <code>/uploads/[...path]</code> with the local storage driver.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Availability blocks</strong></td>
+                    <td>Wizard / calendar</td>
+                    <td>Create and remove maintenance blocks with half-open date ranges; conflicts return 409 and public availability/search update on the next request via cache invalidation.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Preview</strong></td>
+                    <td><code>/admin/listings/[id]/preview</code></td>
+                    <td>Read-only public-style preview for drafts and published listings, with quick actions to edit or publish.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bookings</strong></td>
+                    <td><code>/admin/bookings</code></td>
+                    <td>Filters (search, status, dates, listing), status facet counts, sorting and pagination. Booking drawer shows price breakdown, timeline, guest info and internal notes; actions include confirm, complete, modify dates (re-validated), cancel with reason + refund intent, and manual booking creation priced via <code>computeStayQuote</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Calendar</strong></td>
+                    <td><code>/admin/calendar</code></td>
+                    <td>Month view of listings × days with confirmed, pending-hold and blocked bars. Drag-select a range to block/unblock, create a new booking or open an existing one; 409 conflict prevention. Per-listing <code>.ics</code> feed export.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Guests</strong></td>
+                    <td><code>/admin/guests</code></td>
+                    <td>Directory grouped by lowercased guest email, registered-user badge, booking count, lifetime spend, upcoming stay and last stay, with debounced search and pagination.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Settings</strong></td>
+                    <td><code>/admin/settings</code></td>
+                    <td>All admins can edit their profile. ADMIN-only workspace settings cover service fee %, GST %, GSTIN, default cancellation policy and notification email, backed by the <code>workspace_settings</code> singleton. Changes apply immediately to new public quotes and search results.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Assistant logs</strong></td>
+                    <td><code>/admin/assistant</code></td>
+                    <td>ADMIN-only QA view of recent assistant conversations with search by message, tool or user email. Content and tool arguments are redacted again at read time. Backed by <code>GET /api/admin/assistant/conversations</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Audit log</strong></td>
+                    <td><code>GET /api/admin/audit</code></td>
+                    <td>Queryable record of admin mutations (<code>audit_logs</code> table) with actor, action, entity, summary and metadata.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>2.3 Platform services</h3>
+            <div class="grid cols-2">
+              <div class="card">
+                <h4>Health probe — <code>GET /api/health</code></h4>
+                <p>Request-time endpoint returning <code>{ ok, db, assistant, version }</code> with HTTP 200 when the database responds and 503 otherwise. <code>Cache-Control: no-store</code>; never prerendered.</p>
+              </div>
+              <div class="card">
+                <h4>Stale hold expiry — <code>GET /api/cron/expire-holds</code></h4>
+                <p>Bearer-protected with <code>CRON_SECRET</code>. Expired PENDING holds are also released lazily before availability, quote, create, lookup and confirmation reads.</p>
+              </div>
+              <div class="card">
+                <h4>Security headers</h4>
+                <p>Configured in <code>next.config.ts</code> on every response: <code>Content-Security-Policy</code> (<code>frame-ancestors 'none'; base-uri 'self'; object-src 'none'</code>), <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code>, restricted <code>Permissions-Policy</code>, and HSTS in production.</p>
+              </div>
+              <div class="card">
+                <h4>Rate limiting</h4>
+                <p>Sliding-window limiter in <code>lib/rate-limit.ts</code> applied to assistant chat, booking creation, quotes, lookup, self-cancel, admin sign-in, payment verification/mock checkout (30/min/IP) and booking <code>.ics</code> downloads (30/min/IP), returning <code>429 RATE_LIMITED</code> with <code>Retry-After</code>.</p>
+              </div>
+              <div class="card">
+                <h4>Cache invalidation</h4>
+                <p>Public listing data is cached with Next.js cache components. Listing, block, override, image and workspace settings mutations call <code>invalidateListingsCache()</code> so public pages refresh on the next request.</p>
+              </div>
+              <div class="card">
+                <h4>Runtime uploads</h4>
+                <p>Admin-uploaded images are stored under <code>public/uploads/listings/&lt;listingId&gt;/</code> and served by the <code>app/uploads/[...path]/route.ts</code> handler, so files uploaded at runtime are immediately available.</p>
+              </div>
+            </div>
+
+            <h3>2.4 Phase status</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Phase</th><th>Scope</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>0</td><td>Project setup, tokens, fonts, utils, tooling</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>1</td><td>Data layer: Prisma schema, migrations, seed, pricing/availability modules</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>2</td><td>Public shell &amp; listings</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>3</td><td>Search &amp; filters</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>4</td><td>Booking engine + Razorpay</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>5</td><td>Admin auth &amp; listings CRUD</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>6</td><td>Admin bookings, calendar, guests &amp; settings</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>7</td><td>AI booking assistant (local Ollama model)</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>8</td><td>Polish &amp; hardening (responsive, a11y, security/perf pass, metadata/OG, info pages, README)</td><td><span class="pill ok">Done</span></td></tr>
+                  <tr><td>9</td><td>Tests &amp; deployment (Playwright E2E, CI, preview/prod, LLM container, backups)</td><td><span class="pill warn">Next</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="architecture">
+            <p class="eyebrow">Section 3</p>
+            <h2><span class="sec-num">3</span> Architecture &amp; tech stack</h2>
+
+            <h3>3.1 Technology stack</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Layer</th><th>Technology</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Framework</td><td>Next.js 16 (App Router), React 19, TypeScript (strict)</td><td>Server Components, Route Handlers, Server Actions-free API design, Cache Components enabled, strict TS with <code>noUncheckedIndexedAccess</code>.</td></tr>
+                  <tr><td>UI</td><td>Tailwind CSS v4, shadcn/ui (Radix), lucide-react, Recharts, sonner</td><td>Warm terracotta + lime-wash design tokens, light/dark variables, 23 shadcn primitives.</td></tr>
+                  <tr><td>Database</td><td>PostgreSQL 16, Prisma 7, <code>@prisma/adapter-pg</code></td><td>Generated client in <code>lib/generated/prisma</code>; UTC-pinned Postgres session; PostgreSQL exclusion constraints via <code>btree_gist</code>.</td></tr>
+                  <tr><td>Auth</td><td>Auth.js (NextAuth v5 beta), JWT sessions, Node scrypt</td><td>Admin credentials provider; 8-hour sessions; role claims in JWT; <code>proxy.ts</code> as first-line guard.</td></tr>
+                  <tr><td>Payments</td><td>Razorpay SDK + built-in mock provider</td><td>Orders, Checkout signature verification, webhook verification and event dedupe.</td></tr>
+                  <tr><td>Email</td><td>Resend adapter or console adapter</td><td>Console adapter writes rendered emails to <code>dev-mail/</code> when <code>RESEND_API_KEY</code> is empty.</td></tr>
+                  <tr><td>AI assistant</td><td>Ollama (<code>/api/chat</code> NDJSON) or OpenAI-compatible SSE</td><td>Default model <code>qwen2.5:7b-instruct</code>; env-selected provider; per-call timeout and global concurrency cap.</td></tr>
+                  <tr><td>Testing</td><td>Vitest, Playwright, <code>@vitest/coverage-v8</code></td><td>423 unit tests across 24 files; Playwright configured and used for the Phase 8 browser audit; full E2E suite planned for Phase 9.</td></tr>
+                  <tr><td>Tooling</td><td>ESLint 10, Prettier 3, Husky, lint-staged, tsx</td><td>Format-on-commit hooks; Tailwind class sorting via Prettier plugin.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>3.2 System overview</h3>
+            <pre><code>Browser (Guest / Property manager / Admin)
+   │  HTTPS
+   ▼
+Next.js 16 App Router  ──  proxy.ts (JWT guard for /admin &amp; /api/admin)
+   ├── Public pages   /  ·  /search  ·  /listings/[slug]  ·  /book/[listingId]
+   │                  /booking/[reference]  ·  /trips/lookup
+   │                  /how-it-works  ·  /about  ·  /help  ·  /cancellation-policies
+   │                  /privacy  ·  /terms
+   ├── Admin console  /admin  ·  /admin/listings  ·  /admin/bookings
+   │                  /admin/calendar  ·  /admin/guests  ·  /admin/settings
+   │                  /admin/assistant  ·  /admin/login
+   ├── API handlers   /api/listings/*  ·  /api/bookings/*  ·  /api/payments/*
+   │                  /api/webhooks/razorpay  ·  /api/cron/expire-holds
+   │                  /api/admin/*  ·  /api/assistant/chat  ·  /api/health
+   │
+   ├── Domain modules  lib/pricing.ts · lib/availability.ts · lib/booking-quote.ts
+   │                   lib/booking-policy.ts · lib/booking-service.ts · lib/admin/*
+   ├── AI modules      lib/ai/{provider,tools,agent,prompt,knowledge,faq,safety,sse,conversation}.ts
+   │                     └── Ollama /api/chat (NDJSON stream + tool calling)
+   │                         or OpenAI-compatible /chat/completions (SSE)
+   ├── Prisma 7 + pg adapter ──► PostgreSQL 16
+   │        (exclusion constraints, serializable booking tx, audit logs)
+   ├── Uploads  public/uploads/listings/&lt;id&gt;/  ── served by /uploads/[...path]
+   └── Email    Resend API  or  console adapter → dev-mail/</code></pre>
+
+            <h3>3.3 Request lifecycle</h3>
+            <ol class="steps">
+              <li><strong>Edge proxy / route guard</strong><code>proxy.ts</code> matches <code>/admin/:path*</code> and <code>/api/admin/:path*</code>, returning 401 JSON / 403 JSON for API calls and redirecting pages to <code>/admin/login</code>. Every admin route handler also calls <code>requireRole()</code>; admin pages call <code>requireAdminPage()</code> / <code>currentAdmin()</code>.</li>
+              <li><strong>Validation</strong>Request bodies and query strings are parsed with shared Zod schemas under <code>lib/validation/*</code>. Failures return <code>422 VALIDATION_ERROR</code> with <code>details.fields</code>.</li>
+              <li><strong>Domain service</strong>Handlers call pure modules (pricing, availability, cancellation policy, calendar math) and service modules (<code>lib/booking-service.ts</code>, <code>lib/admin/*</code>). Booking creation runs in a serializable transaction with a row lock and database exclusion backstop.</li>
+              <li><strong>Side effects</strong>Admin mutations write <code>audit_logs</code> inside the same transaction. Mutations affecting public data call <code>invalidateListingsCache()</code>. Emails are dispatched after commit.</li>
+              <li><strong>Response</strong>JSON handlers return <code>jsonOk</code> with <code>Cache-Control</code> where relevant; the assistant streams SSE events; errors use the shared envelope <code>{ error: { code, message, details? } }</code>.</li>
+            </ol>
+
+            <h3>3.4 Project structure</h3>
+            <pre><code>app/
+  (marketing)/          Home page + marketing layout (mounts AssistantWidget)
+  (public)/             Search, listing detail, checkout, confirmation, lookup, errors
+  (admin)/admin/        Login + admin panel (dashboard, listings, bookings, calendar,
+                        guests, settings, assistant logs)
+  api/                  Public, admin, assistant, payments, webhook, cron, health routes
+  uploads/[...path]/    Runtime image handler for local uploads
+  globals.css           Design tokens + Tailwind theme
+components/
+  ui/                   shadcn/ui primitives (23)
+  layout/ listing/ search/ booking/ assistant/ admin/ brand/
+lib/
+  pricing.ts availability.ts booking-quote.ts booking-policy.ts booking-service.ts
+  admin/                Admin services (listings, bookings, calendar, guests, stats,
+                        settings, listing-form, route-helpers)
+  ai/                   Provider, tools, agent loop, prompt, knowledge, FAQ, safety,
+                        SSE helpers, conversation persistence
+  validation/           Shared Zod schemas (listings, bookings, admin, assistant, settings)
+  email/  storage.ts  image-meta.ts  ics.ts  rate-limit.ts  cache.ts  auth.ts
+  auth-guard.ts  db.ts  api.ts  audit.ts  constants.ts  utils.ts
+prisma/
+  schema.prisma  migrations/ (5)  seed.ts
+tests/unit/             Vitest suites (24 files, 423 tests)
+dev/                    Planning &amp; engineering handbook (phases, specs, ADRs)
+documentation/          This application documentation (HTML + Word .doc)
+public/                 Static assets + uploads/listings/ (runtime photos)
+</code></pre>
+          </section>
+
+          <section id="data-model">
+            <p class="eyebrow">Section 4</p>
+            <h2><span class="sec-num">4</span> Data model &amp; business rules</h2>
+            <p class="lead-muted">
+              PostgreSQL is the source of truth. Prisma models are defined in
+              <code>prisma/schema.prisma</code>; the initial migration and four follow-up
+              migrations add constraints, search indexes, webhook events and workspace settings.
+            </p>
+
+            <h3>4.1 Enums and models</h3>
+            <div class="grid cols-2">
+              <div class="card">
+                <h4>Enums</h4>
+                <p><code>UserRole</code> (GUEST, OWNER, MANAGER, ADMIN) · <code>ListingStatus</code> (DRAFT, PUBLISHED, ARCHIVED) · <code>PropertyType</code> (APARTMENT, STUDIO, VILLA, HOUSE, ROOM, LOFT) · <code>BlockReason</code> (BLOCK, MAINTENANCE, OWNER_STAY) · <code>BookingStatus</code> (PENDING, CONFIRMED, CANCELLED, COMPLETED) · <code>PaymentStatus</code> (UNPAID, PAID, REFUNDED, PARTIALLY_REFUNDED, FAILED) · <code>PaymentProvider</code> (RAZORPAY, STRIPE, MANUAL) · <code>CancellationPolicy</code> (FLEXIBLE, MODERATE, STRICT).</p>
+              </div>
+              <div class="card">
+                <h4>Core tables</h4>
+                <p><code>users</code> · <code>listings</code> · <code>listing_images</code> · <code>amenities</code> · <code>listing_amenities</code> · <code>listing_blocks</code> · <code>price_overrides</code> · <code>bookings</code> · <code>reviews</code> · <code>payment_webhook_events</code> · <code>audit_logs</code> · <code>workspace_settings</code> · <code>assistant_conversations</code> · <code>assistant_messages</code>.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Model</th><th>Purpose</th><th>Notable fields / relationships</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>User</code></td><td>Admins, managers, owners and guests</td><td>Email (unique), password hash (scrypt), role, name, phone/avatar optional; inferred from NextAuth session.</td></tr>
+                  <tr><td><code>Listing</code></td><td>Property listing</td><td>Slug (unique), title, description, property type, status, city/region/neighborhood/address, coordinates, capacity, pricing fields in paise, discounts, min/max nights, advance notice, check-in/out times, policy, cancellation policy override, rating aggregates, featured flag.</td></tr>
+                  <tr><td><code>ListingImage</code></td><td>Photo gallery</td><td>URL, alt text, width/height, position, cover flag; max 12 per listing; one cover enforced by partial unique index.</td></tr>
+                  <tr><td><code>Amenity</code> / <code>ListingAmenity</code></td><td>Amenity catalogue and listing join</td><td>16 seeded amenities; many-to-many link table.</td></tr>
+                  <tr><td><code>ListingBlock</code></td><td>Maintenance / owner blocks</td><td>Half-open <code>[startDate, endDate)</code>, reason, note, listing relation; exclusion constraint prevents overlaps.</td></tr>
+                  <tr><td><code>PriceOverride</code></td><td>Seasonal nightly price</td><td>Date range + nightly price in paise; overlapping listing overrides rejected by DB constraint.</td></tr>
+                  <tr><td><code>Booking</code></td><td>Guest reservation</td><td>Reference (unique <code>RH-XXXXXX</code>), guest name/email/phone, status, payment status/provider/ids, check-in/out, nights, guest counts, total in paise, cancellation fields, internal notes, <code>expiresAt</code> for holds, idempotency key, relations to listing/user.</td></tr>
+                  <tr><td><code>PaymentWebhookEvent</code></td><td>Webhook dedupe</td><td>Provider event id (unique), event type, payload, processed timestamp.</td></tr>
+                  <tr><td><code>Review</code></td><td>Guest reviews (schema ready)</td><td>Rating, title, body, dates, listing/user relations; public review UI is post-v1.</td></tr>
+                  <tr><td><code>AuditLog</code></td><td>Admin activity trail</td><td>Actor user, action, entity type/id, summary, metadata JSON, timestamp.</td></tr>
+                  <tr><td><code>WorkspaceSettings</code></td><td>Singleton workspace config</td><td>Fixed <code>id = "default"</code>: service fee %, GST %, GSTIN, default cancellation policy, notification email; falls back to defaults when absent.</td></tr>
+                  <tr><td><code>AssistantConversation</code> / <code>AssistantMessage</code></td><td>Assistant QA logs</td><td>Session key (<code>user:&lt;id&gt;</code> or <code>anon:&lt;uuid&gt;</code>), user relation, channel; messages store role, redacted content, tool name and redacted tool args.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>4.2 Integrity rules</h3>
+            <ul>
+              <li><strong>Half-open stays:</strong> every stay or block is <code>[checkIn, checkOut)</code> — the check-out day is free for another guest’s check-in. Dates are calendar <code>YYYY-MM-DD</code> strings in IST with pure UTC day math.</li>
+              <li><strong>No double bookings:</strong> booking creation runs in a serializable transaction, locks the listing row (<code>SELECT … FOR UPDATE</code>), and inserts a PENDING hold. PostgreSQL exclusion constraints <code>bookings_no_overlap</code> (status IN PENDING/CONFIRMED) and <code>blocks_no_overlap</code> are the final backstop (SQLSTATE 23P01 is mapped to a friendly 409 conflict).</li>
+              <li><strong>15-minute holds:</strong> PENDING bookings carry <code>expiresAt = now + 15 min</code>. Expired holds are released lazily on reads or by the cron endpoint; a PENDING booking marked PAID is never expired. A signed payment can still complete shortly after expiry.</li>
+              <li><strong>Check constraints:</strong> non-negative prices, valid guest counts/nights, valid date order, one cover image per listing, and non-overlapping price overrides per listing.</li>
+              <li><strong>Idempotency:</strong> <code>POST /api/bookings</code> accepts an idempotency key so retries return the existing booking rather than creating duplicates.</li>
+              <li><strong>Webhook durability:</strong> every Razorpay webhook event is recorded once by event id and processed idempotently (captured → CONFIRMED/PAID; failed → stays PENDING/FAILED; refund → REFUNDED/PARTIALLY_REFUNDED).</li>
+              <li><strong>Audit trail:</strong> admin mutations write an <code>audit_logs</code> row inside the same transaction as the data change.</li>
+            </ul>
+
+            <h3>4.3 Pricing engine</h3>
+            <p>
+              All money is stored and calculated in integer <strong>paise</strong>; <code>formatINR()</code>
+              renders <code>₹8,564</code> using <code>en-IN</code> grouping. The single quote path is
+              <code>computeStayQuote()</code> in <code>lib/booking-quote.ts</code>, built on
+              <code>calculatePrice()</code> in <code>lib/pricing.ts</code>.
+            </p>
+            <ol>
+              <li>Resolve each night’s price from the listing base rate, applying any matching seasonal <code>price_overrides</code> (date-specific nightly price).</li>
+              <li>Apply the weekly discount (default for stays ≥ 7 nights) or monthly discount (default ≥ 28 nights) from listing settings to the nightly total.</li>
+              <li>Add extra-guest fees per night for guests above <code>includedGuests</code> (infants are never charged and never count).</li>
+              <li>Add the listing cleaning fee to form the subtotal.</li>
+              <li>Add the platform service fee (workspace <code>serviceFeePct</code>, default 12%).</li>
+              <li>Add tax/GST (workspace <code>taxPct</code>, default 0%) on (subtotal + cleaning + service fee), rounded to the nearest paise.</li>
+              <li>Return an itemised breakdown (nightly total, discount, extra-guest fee, cleaning, service fee, tax, total) plus formatted strings for UI and API responses.</li>
+            </ol>
+            <div class="callout">
+              <strong>Worked example:</strong> 3 nights at ₹2,400 (₹7,200) for 2 adults, plus a
+              ₹500 cleaning fee and 12% service fee (₹864), totals <strong>₹8,564</strong>. With 4
+              adults the extra-guest fee is ₹4,500, bringing the nightly subtotal to ₹11,700; adding
+              ₹500 cleaning and the 12% service fee (₹1,404) gives <strong>₹13,604</strong>. A 7-night
+              stay receives the 10% weekly discount (total <strong>₹17,434</strong> in the test
+              fixture), and a 10% service fee with 5% GST on 3 nights for 2 adults comes to
+              <strong>₹8,841</strong>.
+            </div>
+
+            <h3>4.4 Cancellation policies</h3>
+            <p>
+              Policies are evaluated in <code>lib/booking-policy.ts</code> against the listing’s check-in
+              wall-clock time in IST. Refund amounts are recorded as intent in v1; actual payment refunds
+              remain an operational/manual or future integration step.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Policy</th><th>Self-cancel allowed</th><th>Refund window (before check-in)</th><th>Summary</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>FLEXIBLE</strong></td><td>Any time before check-in</td><td>100% at ≥ 24 hours; 0% inside 24 hours</td><td>Full refund up to 24 hours before check-in.</td></tr>
+                  <tr><td><strong>MODERATE</strong></td><td>Any time before check-in</td><td>100% at ≥ 120 hours (5 days); 50% at ≥ 48 hours; 0% inside 48 hours</td><td>Partial refund close to check-in.</td></tr>
+                  <tr><td><strong>STRICT</strong></td><td>Only up to 14 days (336 hours) before check-in; otherwise 409 <code>CANCELLATION_NOT_ALLOWED</code></td><td>50% when eligible; no refund inside 14 days (contact support)</td><td>Non-refundable close to check-in.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              A listing may pick its own cancellation policy; otherwise it resolves the workspace default
+              from <code>workspace_settings</code> (fallback <code>MODERATE</code>). Once the stay has
+              started, online cancellation is disabled.
+            </p>
+
+            <h3>4.5 Migrations and seed data</h3>
+            <ul>
+              <li><code>20261219000000_init</code> — enums, tables, indexes, foreign keys.</li>
+              <li><code>20261219000001_constraints</code> — <code>btree_gist</code>, booking/block exclusion constraints, cover-image uniqueness and pricing/CHECK constraints.</li>
+              <li><code>20261221000000_search_indexes</code> — indexes for public search/filtering.</li>
+              <li><code>20261222000000_payment_webhook_events</code> — webhook event dedupe table.</li>
+              <li><code>20261224000000_workspace_settings</code> — workspace settings singleton.</li>
+              <li><code>prisma/seed.ts</code> — idempotent seed with 5 users, 16 amenities, 14 listings (12 published + 2 drafts), gallery images, 3 seasonal overrides, 2 maintenance blocks and 21 bookings (12 confirmed, 3 cancelled, 6 completed; 20 Razorpay, 1 manual); prints demo credentials.</li>
+            </ul>
+          </section>
+
+          <section id="flows">
+            <p class="eyebrow">Section 5</p>
+            <h2><span class="sec-num">5</span> User flows</h2>
+
+            <h3>5.1 Guest booking flow</h3>
+            <ol class="steps">
+              <li><strong>Discover</strong>Landing page or search. Destination, dates and guests are carried in the URL; results are filtered server-side and stay in sync with the filter UI.</li>
+              <li><strong>Evaluate</strong>Open an apartment or villa page. Gallery, amenities, availability calendar and price panel reflect the live listing, overrides, blocks and bookings.</li>
+              <li><strong>Quote</strong>Date/guest changes request a server-authoritative quote (<code>POST /api/listings/:slug/price</code>). Unavailable ranges return a 409 with alternative nearby ranges.</li>
+              <li><strong>Checkout</strong>Enter guest details (name, email, +91 phone), accept the cancellation policy, and create a booking. The server re-validates availability inside a serializable transaction and creates a PENDING hold for 15 minutes.</li>
+              <li><strong>Pay</strong>Razorpay Checkout opens for real test/live keys; placeholder keys use the built-in mock payment screen. Verification marks the booking CONFIRMED and paid; webhooks are the source of truth for asynchronous outcomes.</li>
+              <li><strong>Confirm</strong>The confirmation page shows the booking reference, status, stay details and an <code>.ics</code> download; confirmation email is sent (or written to <code>dev-mail/</code>).</li>
+              <li><strong>Manage</strong>Guests can return to <code>/trips/lookup</code>, enter the reference and booking email, review status and self-cancel when the policy allows it.</li>
+            </ol>
+
+            <h3>5.2 Admin sign-in and listing publishing</h3>
+            <ol class="steps">
+              <li><strong>Sign in</strong>At <code>/admin/login</code> with an ADMIN or MANAGER account. Rate limiting returns <code>rate_limited</code> after 10 attempts per 10 minutes per IP; OWNER/GUEST accounts receive <code>not_authorised</code>.</li>
+              <li><strong>Create listing</strong>From <code>/admin/listings/new</code>, complete the 8 wizard steps: Basics → Location → Capacity → Pricing → Photos → Amenities → Rules &amp; seasons → Review. Each step validates its slice and the wizard autosaves ~1.5 seconds after edits.</li>
+              <li><strong>Upload photos</strong>Drag-and-drop JPG/PNG/WebP/AVIF up to 10 MB (max 12 per listing). Set the cover, reorder, edit alt text and delete images.</li>
+              <li><strong>Pricing &amp; rules</strong>Set nightly rate, cleaning and extra-guest fees, included guests, discounts, min/max nights and advance notice. Add seasonal price overrides and availability blocks as needed.</li>
+              <li><strong>Review &amp; publish</strong>The review step shows a publish checklist. Missing fields return 422 with field-level details; publishing invalidates public caches so the listing appears immediately.</li>
+              <li><strong>Preview</strong>Use <code>/admin/listings/[id]/preview</code> for a read-only public-style preview before or after publishing.</li>
+            </ol>
+
+            <h3>5.3 Admin booking and calendar operations</h3>
+            <ol class="steps">
+              <li><strong>Monitor</strong>Use <code>/admin/bookings</code> with search, status facets, sorting and pagination, or the dashboard KPIs and charts.</li>
+              <li><strong>Act on a booking</strong>Open the drawer to see the price breakdown, timeline, guest details and notes. Confirm pending bookings, complete stays, modify dates (re-validated for availability and re-priced), cancel with reason/refund intent, or edit internal notes.</li>
+              <li><strong>Create a manual booking</strong>Use the New booking dialog: dates and guests are validated and priced through <code>computeStayQuote</code>; overlaps, min-nights and guest limits return clear errors.</li>
+              <li><strong>Manage availability</strong>On <code>/admin/calendar</code>, drag across a listing row to select a half-open range, then block dates, create a booking or open an existing one. Conflicts return 409; block/unblock changes invalidate public caches and appear in the listing’s <code>.ics</code> feed.</li>
+              <li><strong>Review guests &amp; audit</strong>Use <code>/admin/guests</code> for aggregated guest history and <code>/api/admin/audit</code> for the mutation trail.</li>
+            </ol>
+
+            <h3>5.4 AI assistant conversation flow</h3>
+            <ol class="steps">
+              <li><strong>Open</strong>The floating “Ask RoHouse” launcher appears on public and marketing pages. The panel is loaded lazily only when opened.</li>
+              <li><strong>Ask</strong>Context-aware chips (listing page, confirmation page, lookup page) or a typed question (up to 600 characters) are sent to <code>POST /api/assistant/chat</code> with the current page context.</li>
+              <li><strong>Resolve session</strong>Signed-in users are keyed <code>user:&lt;id&gt;</code>; anonymous guests receive an HttpOnly <code>rh_assistant_sid</code> cookie (30 days). A supplied conversation id is honoured only if owned by the caller; otherwise a fresh conversation starts.</li>
+              <li><strong>Check guards</strong>Per-IP rate limit → schema validation → assistant enabled → provider reachability. Failures return JSON 429/422/503 before streaming.</li>
+              <li><strong>Run tool loop</strong>The agent streams SSE <code>tool</code> events as it calls read-only tools, feeds results back to the model and streams <code>token</code> events. At most 4 tool calls per turn (configurable up to 8) plus a final text-only pass.</li>
+              <li><strong>Finish</strong>Unsafe links are dropped and at most two safe internal links (booking link first) are sent in the <code>done</code> event. Tool audit rows and the redacted assistant reply are persisted; an <code>error</code> event is emitted if the stream fails mid-turn.</li>
+              <li><strong>Fallback</strong>When disabled, rate-limited or unreachable, the API returns 503/429 and the widget displays the offline message, static FAQs and a support email link.</li>
+            </ol>
+          </section>
+          <section id="api">
+            <p class="eyebrow">Section 6</p>
+            <h2><span class="sec-num">6</span> API reference</h2>
+            <p class="lead-muted">
+              Route handlers live under <code>app/api/**/route.ts</code> and follow the conventions in
+              <code>lib/api.ts</code> and <code>dev/04-api-spec.md</code>. All request bodies and query
+              parameters are validated with Zod; errors use a consistent JSON envelope.
+            </p>
+
+            <h3>6.1 Conventions</h3>
+            <ul>
+              <li><strong>Success:</strong> JSON body (or SSE stream for <code>/api/assistant/chat</code>), HTTP 200/201, <code>Cache-Control: no-store</code> on sensitive or live endpoints.</li>
+              <li><strong>Error envelope:</strong> <code>{ "error": { "code": "VALIDATION_ERROR", "message": "…", "details": { … } } }</code>.</li>
+              <li><strong>Validation errors (422):</strong> <code>details.fields</code> is an array of <code>{ path, message }</code> for field-level UI highlighting.</li>
+              <li><strong>Rate limiting (429):</strong> <code>RATE_LIMITED</code> with a <code>Retry-After</code> header (seconds) and <code>details.retryAfterSeconds</code> where applicable. Keys are per client IP (first <code>x-forwarded-for</code> entry or <code>x-real-ip</code>).</li>
+              <li><strong>Auth:</strong> admin routes require an ADMIN or MANAGER JWT session; anonymous requests receive 401 <code>UNAUTHORIZED</code>, non-admin roles 403 <code>FORBIDDEN</code>.</li>
+            </ul>
+
+            <h3>6.2 Public endpoints</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Method</th><th>Path</th><th>Purpose</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/listings</code></td><td>Search published listings</td><td>Query filters: <code>destination</code>, <code>checkIn</code>/<code>checkOut</code>, <code>adults</code>/<code>children</code>/<code>infants</code>, <code>minPrice</code>/<code>maxPrice</code> (rupees per night), <code>amenities</code>, <code>type</code>, <code>bedrooms</code>, <code>bathrooms</code>, <code>sort</code>, <code>page</code>, <code>perPage</code> (max 48). Returns <code>{ data, meta }</code>; with dates, each item adds <code>available</code>, <code>nights</code> and <code>totalPaise</code>. Cached only when no dates are supplied.</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/listings/:slug</code></td><td>Published listing detail</td><td>Returns full public listing payload; 404 <code>NOT_FOUND</code> for missing/unpublished slugs.</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/listings/:slug/availability</code></td><td>Availability calendar</td><td>Day-level calendar for a <code>from</code>–<code>to</code> range (defaults: today to 59 days ahead; up to 370 nights). Each day is either available with its <code>pricePaise</code> (plus an <code>override</code> flag when a seasonal rate applies) or unavailable with a reason (<code>BOOKED</code>, <code>BLOCKED</code>, <code>PAST</code>, <code>ADVANCE_NOTICE</code>). Never cached.</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/listings/:slug/price</code></td><td>Server-authoritative stay quote</td><td>Accepts check-in, check-out and guest counts. Returns an itemised quote (never cached); unavailable ranges return 409 <code>DATE_UNAVAILABLE</code> or 422 <code>MIN_NIGHTS</code>/<code>MAX_GUESTS</code> with the same quote shape, an <code>error</code> object and nearest alternative dates/prices. Limit 60/min/IP.</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/bookings</code></td><td>Create booking hold + payment order</td><td>Validates guest details, +91 phone, policy acceptance and availability in a serializable transaction with a listing row lock plus exclusion-constraint backstop. Returns 201 with <code>bookingReference</code>, Razorpay order id, amount, prefill and <code>expiresAt</code> for the 15-minute PENDING hold. Supports <code>Idempotency-Key</code> (8–200 chars; replays return the same booking with <code>Idempotency-Replayed: true</code>). Limit 5 / 10 min / IP. Failures: 409 <code>DATE_UNAVAILABLE</code>/<code>CONFLICT</code>, 422 <code>MIN_NIGHTS</code>/<code>MAX_GUESTS</code>, 502 <code>PAYMENT_FAILED</code>.</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/bookings/:reference?email=</code></td><td>Guest booking lookup</td><td>Reference + matching booking email required (case-insensitive); prevents enumeration. Limit 30/min/IP.</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/bookings/:reference/cancel</code></td><td>Guest self-cancel</td><td>Allowed only before check-in and within the listing policy window; otherwise 409 <code>CANCELLATION_NOT_ALLOWED</code>. Records refund intent. Limit 5/hour/IP.</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/bookings/:reference/ics</code></td><td>Calendar invite download</td><td>Returns <code>text/calendar</code> as an attachment (<code>rohouse-&lt;reference&gt;.ics</code>, <code>no-store</code>) for the stay. Requires only the booking reference; no email parameter is checked.</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/payments/mock</code></td><td>Simulated checkout</td><td>Available only when Razorpay keys are placeholders (404 otherwise). Returns a signed <code>{ order_id, payment_id, signature }</code> payload for a live PENDING hold, mirroring what Checkout hands the browser; the payload then passes through the same <code>/api/payments/verify</code> signature check.</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/payments/verify</code></td><td>Verify Razorpay checkout</td><td>Checks order ownership and HMAC signature, confirms booking, sends confirmation email. Invalid signature returns <code>INVALID_SIGNATURE</code>.</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/webhooks/razorpay</code></td><td>Razorpay webhook receiver</td><td>Verifies raw-body HMAC signature, dedupes by event id, updates payment/booking state for captured, failed and refund events.</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/cron/expire-holds</code></td><td>Release expired PENDING holds</td><td>Requires <code>Authorization: Bearer &lt;CRON_SECRET&gt;</code> (or an <code>x-cron-secret</code> header); returns 503 when the secret is not configured. Safe to call on a schedule (Vercel Cron or external scheduler).</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/health</code></td><td>Health probe</td><td>Returns <code>{ ok, db, assistant, version }</code>; HTTP 200 when DB reachable, 503 otherwise; <code>Cache-Control: no-store</code>.</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/assistant/chat</code></td><td>Ask RoHouse streaming chat</td><td>SSE stream (<code>token</code>, <code>tool</code>, <code>done</code>, <code>error</code>). Pre-stream 422/429/503 JSON errors. Limit 20 / 10 min / IP by default.</td></tr>
+                  <tr><td><span class="tag get">GET</span> <span class="tag post">POST</span></td><td><code>/api/auth/[...nextauth]</code></td><td>Auth.js handlers</td><td>Credentials sign-in / session / sign-out endpoints used by the admin login.</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/uploads/[...path]</code></td><td>Runtime image files</td><td>Serves validated files from <code>public/uploads/</code> with immutable cache headers and content types.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>6.3 Admin endpoints</h3>
+            <p>
+              All routes below live under <code>/api/admin</code>, are matched by <code>proxy.ts</code>,
+              and call <code>requireRole()</code> (ADMIN or MANAGER unless noted). Mutations write
+              <code>audit_logs</code> in the same transaction and invalidate public caches where listing
+              data changes.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Method</th><th>Path</th><th>Purpose</th><th>Access / notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/admin/stats</code></td><td>Dashboard KPIs, revenue, occupancy, check-ins, charts</td><td>ADMIN/MANAGER</td></tr>
+                  <tr><td><span class="tag get">GET</span> <span class="tag post">POST</span></td><td><code>/api/admin/listings</code></td><td>List/filter listings; create a listing</td><td>ADMIN/MANAGER; POST audited</td></tr>
+                  <tr><td><span class="tag get">GET</span> <span class="tag patch">PATCH</span> <span class="tag delete">DELETE</span></td><td><code>/api/admin/listings/:id</code></td><td>Read, update/publish/unpublish, archive or delete a listing</td><td>Delete archives when bookings exist; audited</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/admin/listings/:id/ical</code></td><td>Per-listing <code>.ics</code> availability feed</td><td>Confirmed/pending bookings + blocks; <code>text/calendar</code></td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/admin/listings/:id/duplicate</code></td><td>Duplicate a listing as a new draft</td><td>Audited</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/admin/listings/:id/blocks</code></td><td>Create availability block</td><td>409 on overlap; audited; cache invalidated</td></tr>
+                  <tr><td><span class="tag delete">DELETE</span></td><td><code>/api/admin/blocks/:blockId</code></td><td>Remove a block</td><td>Reopens dates; audited; cache invalidated</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/admin/listings/:id/overrides</code></td><td>Add seasonal price override</td><td>409 on overlap; audited</td></tr>
+                  <tr><td><span class="tag delete">DELETE</span></td><td><code>/api/admin/listings/:id/overrides/:overrideId</code></td><td>Delete price override</td><td>Audited</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/admin/listings/:id/images</code></td><td>Upload listing photo</td><td>JPG/PNG/WebP/AVIF ≤ 10 MB, max 12; magic-byte validation; audited</td></tr>
+                  <tr><td><span class="tag patch">PATCH</span> <span class="tag delete">DELETE</span></td><td><code>/api/admin/listings/:id/images/:imageId</code></td><td>Edit alt text / cover flag / delete photo</td><td>Cover uniqueness enforced; audited</td></tr>
+                  <tr><td><span class="tag patch">PATCH</span></td><td><code>/api/admin/listings/:id/images/reorder</code></td><td>Reorder gallery positions</td><td>Audited</td></tr>
+                  <tr><td><span class="tag get">GET</span> <span class="tag post">POST</span></td><td><code>/api/admin/bookings</code></td><td>List/filter bookings; create manual booking</td><td>Manual booking re-priced via <code>computeStayQuote</code>; audited</td></tr>
+                  <tr><td><span class="tag get">GET</span> <span class="tag patch">PATCH</span></td><td><code>/api/admin/bookings/:id</code></td><td>Booking detail; status/notes/date changes</td><td>Date change re-validates availability and re-prices; audited</td></tr>
+                  <tr><td><span class="tag post">POST</span></td><td><code>/api/admin/bookings/:id/cancel</code></td><td>Cancel booking with reason / refund intent</td><td>Audited</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/admin/calendar</code></td><td>Calendar board data (listings × days, bookings, blocks)</td><td>Range-filtered; ADMIN/MANAGER</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/admin/guests</code></td><td>Grouped guests directory with search/pagination</td><td>ADMIN/MANAGER</td></tr>
+                  <tr><td><span class="tag get">GET</span> <span class="tag patch">PATCH</span></td><td><code>/api/admin/settings</code></td><td>Workspace settings + admin profile</td><td>Profile edits: any admin. Workspace fields (fees, GST, GSTIN, policy, notification email): ADMIN only (403 for MANAGER). Cache invalidated + audited.</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/admin/audit</code></td><td>Audit log query</td><td>Filter by actor/action/entity with pagination</td></tr>
+                  <tr><td><span class="tag get">GET</span></td><td><code>/api/admin/assistant/conversations</code></td><td>Assistant QA log listing</td><td><strong>ADMIN only</strong>; <code>q</code> search, <code>limit</code> (default 20, max 50); re-redacts content and tool args; <code>Cache-Control: no-store</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>6.4 Assistant chat contract</h3>
+            <p>
+              <strong>Request:</strong> <code>POST /api/assistant/chat</code> with
+              <code>Content-Type: application/json</code>.
+            </p>
+            <pre><code>{
+  "message": "Is booking RH-9K4R7P confirmed?",   // required, trimmed, 1–600 chars
+  "conversationId": "30df076b-…",                 // optional UUID; ignored if not owned
+  "context": {                                    // optional page hints
+    "page": "confirmation",                       // home | search | listing | checkout |
+                                                  // confirmation | lookup | other
+    "listingSlug": "goa-casa-anjuna-sunlit-2bhk",
+    "bookingReference": "RH-9K4R7P",
+    "email": "priya@rohouse.test"
+  }
+}</code></pre>
+            <p>
+              <strong>Pre-stream JSON failures:</strong> 422 <code>VALIDATION_ERROR</code> for malformed
+              JSON or schema issues; 429 <code>RATE_LIMITED</code> with <code>Retry-After</code>;
+              503 <code>ASSISTANT_UNAVAILABLE</code> when disabled or the provider is unreachable;
+              500 <code>INTERNAL</code> if conversation setup fails. On success the response is
+              <code>text/event-stream</code> (200) with a <code>Set-Cookie: rh_assistant_sid=…</code>
+              header for new anonymous sessions.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>SSE event</th><th>Data</th><th>Meaning</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>tool</code></td><td><code>{ "name": "lookupBooking" }</code></td><td>A read-only tool was invoked (UI shows a status label).</td></tr>
+                  <tr><td><code>token</code></td><td><code>{ "text": "I found booking …" }</code></td><td>A streamed piece of the assistant’s final answer.</td></tr>
+                  <tr><td><code>done</code></td><td><code>{ "conversationId", "links": [{ "label", "href" }], "sources": ["booking", …], "needsEmailFor"?: "RH-…" }</code></td><td>Turn completed. Links are safe internal routes only (max 2, booking link prioritised). <code>sources</code> lists tool domains used (e.g. listing, booking, pricing, availability, policy, faq, search).</td></tr>
+                  <tr><td><code>error</code></td><td><code>{ "code": "ASSISTANT_UNAVAILABLE" | "INTERNAL", "message": "…" }</code></td><td>Failure after the stream started (e.g. provider timeout mid-turn); the client shows the fallback message.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>6.5 Error codes</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>HTTP</th><th>Code</th><th>Typical cause</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>400</td><td><code>VALIDATION_ERROR</code>, <code>INVALID_SIGNATURE</code></td><td>Unreadable webhook body or invalid Razorpay webhook/checkout signature.</td></tr>
+                  <tr><td>401</td><td><code>UNAUTHORIZED</code></td><td>Missing/expired admin session.</td></tr>
+                  <tr><td>403</td><td><code>FORBIDDEN</code></td><td>Signed-in user without the required role (e.g. MANAGER editing workspace fields or viewing assistant logs).</td></tr>
+                  <tr><td>404</td><td><code>NOT_FOUND</code></td><td>Unknown slug, booking reference, listing, image, block or conversation resource.</td></tr>
+                  <tr><td>409</td><td><code>DATE_UNAVAILABLE</code>, <code>CANCELLATION_NOT_ALLOWED</code>, <code>CONFLICT</code></td><td>Business-rule conflicts: unavailable dates, cancellation window closed, block/override overlaps, duplicate resource, or an idempotency key reused with a different payload.</td></tr>
+                  <tr><td>422</td><td><code>VALIDATION_ERROR</code>, <code>MIN_NIGHTS</code>, <code>MAX_GUESTS</code></td><td>Invalid JSON/schema or missing publish checklist fields (with <code>details.fields</code>); stay-length or guest-count limits on booking/quote endpoints.</td></tr>
+                  <tr><td>429</td><td><code>RATE_LIMITED</code></td><td>Rate limit exceeded (assistant, booking, quote, lookup, cancel or sign-in). Includes <code>Retry-After</code>.</td></tr>
+                  <tr><td>500</td><td><code>INTERNAL</code></td><td>Unexpected server error; logged server-side with a generic message to the client.</td></tr>
+                  <tr><td>502</td><td><code>PAYMENT_FAILED</code></td><td>The payment gateway failed while creating an order during booking creation.</td></tr>
+                  <tr><td>503</td><td><code>ASSISTANT_UNAVAILABLE</code></td><td>Assistant disabled, provider unreachable/busy, or checked before the SSE stream opened. <code>/api/health</code> also returns 503 (with its own JSON shape) when the database ping fails.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Availability reason codes such as <code>MAX_NIGHTS</code>, <code>TOO_SOON</code>,
+              <code>BLOCKED</code>, <code>INVALID_RANGE</code> and <code>ADVANCE_NOTICE</code> appear in
+              quote <code>error</code>/<code>details</code>, assistant tool results and calendar day
+              payloads rather than as top-level API error codes.
+            </p>
+          </section>
+
+          <section id="assistant">
+            <p class="eyebrow">Section 7</p>
+            <h2><span class="sec-num">7</span> AI booking assistant — “Ask RoHouse”</h2>
+            <p class="lead-muted">
+              Spec: <code>dev/09-ai-booking-assistant.md</code>. The assistant answers questions about
+              listings, prices, availability, cancellation policies and the guest’s own booking by
+              calling read-only tools on live RoHouse data. It never creates, modifies, cancels or
+              refunds anything, and it never invents facts when a tool returns nothing.
+            </p>
+
+            <h3>7.1 Model provider and runtime</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Setting</th><th>Default</th><th>Behaviour</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>ASSISTANT_ENABLED</code></td><td><code>true</code></td><td><code>false</code>, <code>0</code>, <code>off</code> disable chat; health reports <code>assistant:false</code> and chat returns 503.</td></tr>
+                  <tr><td><code>LLM_PROVIDER</code></td><td><code>ollama</code></td><td><code>ollama</code> or <code>openai-compatible</code>; unknown values fall back to <code>ollama</code>.</td></tr>
+                  <tr><td><code>OLLAMA_BASE_URL</code></td><td><code>http://localhost:11434</code></td><td>Trailing slashes trimmed. Reachability checked via <code>GET /api/tags</code> before streaming.</td></tr>
+                  <tr><td><code>OLLAMA_MODEL</code></td><td><code>qwen2.5:7b-instruct</code></td><td>Sent as <code>model</code> to <code>POST /api/chat</code> with <code>stream:true</code>, <code>temperature:0.2</code> and tool schemas.</td></tr>
+                  <tr><td><code>OLLAMA_TIMEOUT_MS</code></td><td><code>20000</code></td><td>Per-call timeout via AbortController; clamped 1–120,000 ms. Timeouts become <code>ASSISTANT_UNAVAILABLE</code>.</td></tr>
+                  <tr><td><code>ASSISTANT_MAX_TOOL_CALLS</code></td><td><code>4</code></td><td>Tool-call budget per user turn; clamped 1–8. One final text-only provider pass follows the budget.</td></tr>
+                  <tr><td><code>ASSISTANT_MAX_OUTPUT_TOKENS</code></td><td><code>600</code></td><td>Passed as <code>num_predict</code> / <code>max_tokens</code>; clamped 1–2048.</td></tr>
+                  <tr><td><code>ASSISTANT_RATE_LIMIT_PER_10MIN</code></td><td><code>20</code></td><td>Per-IP sliding window; clamped 1–200. Over limit → 429 + <code>Retry-After</code>.</td></tr>
+                  <tr><td><code>ASSISTANT_MAX_CONCURRENT</code></td><td><code>2</code></td><td>Global in-process concurrency cap on provider calls; extra requests fail fast as “busy” (503).</td></tr>
+                  <tr><td><code>OPENAI_COMPAT_*</code></td><td>empty</td><td>When <code>LLM_PROVIDER=openai-compatible</code>: base URL (appends <code>/chat/completions</code> unless already present), API key (Bearer), model (default <code>llama-3.1-8b-instant</code>). Streams SSE deltas and assembles fragmented tool calls.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Both drivers implement the same <code>AiProvider</code> interface:
+              <code>chat(messages, tools, options)</code> returns <code>{ content, toolCalls, finishReason }</code>
+              and invokes <code>onToken</code> as text arrives. Tool-call arguments may arrive as objects
+              (Ollama) or fragmented JSON strings (OpenAI-compatible) and are normalised to records.
+              Provider errors map to <code>AssistantUnavailableError</code> with a reason
+              (<code>unreachable</code>, <code>timeout</code>, <code>busy</code>,
+              <code>bad_response</code>), surfaced as a clean fallback rather than a crash.
+            </p>
+
+            <h3>7.2 Read-only tool catalogue</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tool</th><th>Arguments</th><th>What it returns</th><th>Guardrails</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>lookupBooking</code></td>
+                    <td><code>reference</code> (required), <code>email</code> (optional)</td>
+                    <td>When verified: status, payment status, check-in/out, nights, guest counts (no names, email or phone), listing slug/title/city/neighborhood and cancellation policy, total and formatted total, check-in/out times, and <code>addressLine</code> only when status is <code>CONFIRMED</code>. Adds a “View booking” link.</td>
+                    <td>Identity required: the reference must exist, and either the supplied/context email matches the booking email (case-insensitive) or the caller is the signed-in owner (<code>guestId</code>). Wrong email → <code>{ found:false }</code> with no data or link. Missing email for an anonymous guest → <code>{ found:false, needsEmail:true }</code> and <code>needsEmailFor</code> in the <code>done</code> event. Never returns phone, payment id, notes, manager id or guest email.</td>
+                  </tr>
+                  <tr>
+                    <td><code>getListing</code></td>
+                    <td><code>slug</code></td>
+                    <td>Published listing details: title, type, city/region/neighborhood, description summary, prices/fees, included guests, min/max nights, policy, rating, review count, capacity and amenities.</td>
+                    <td>Published listings only (drafts hidden); exact address/postal code omitted from the public tool output.</td>
+                  </tr>
+                  <tr>
+                    <td><code>searchListings</code></td>
+                    <td><code>destination?</code>, <code>checkIn?</code>, <code>checkOut?</code>, <code>guests?</code>, <code>maxNightlyPaise?</code>, <code>amenities?</code>, <code>propertyType?</code>, <code>limit?</code> (default 5, max 8)</td>
+                    <td>Up to <code>limit</code> matching published listings (<code>slug</code>, <code>title</code>, <code>city</code>, <code>neighborhood</code>, base price, <code>coverImage</code>, plus <code>totalPaise</code>/<code>totalFormatted</code> when dates are given) and <code>totalMatches</code>. Link: “Open listing” when exactly one match, otherwise “Browse stays” to <code>/search</code> with the filters.</td>
+                    <td>Invalid filter arguments return a structured error; limit capped at 8; drafts excluded; availability- and override-aware when dates are supplied.</td>
+                  </tr>
+                  <tr>
+                    <td><code>checkAvailability</code></td>
+                    <td><code>slug</code>, <code>checkIn</code>, <code>checkOut</code></td>
+                    <td><code>available</code> flag, listing min/max nights, and when unavailable a <code>reason</code> (<code>BOOKED</code>, <code>BLOCKED</code>, <code>MIN_NIGHTS</code>, <code>MAX_NIGHTS</code>, <code>TOO_SOON</code>, <code>INVALID_RANGE</code>) plus up to 3 <code>nextAvailableRanges</code> (<code>{ checkIn, checkOut }</code>) where relevant; “See availability” link (<code>/listings/:slug#availability</code>).</td>
+                    <td>Uses the same availability engine as the public site (half-open ranges, blocks, active holds, listing rules).</td>
+                  </tr>
+                  <tr>
+                    <td><code>quotePrice</code></td>
+                    <td><code>slug</code>, <code>checkIn</code>, <code>checkOut</code>, <code>adults</code>, <code>children?</code>, <code>infants?</code></td>
+                    <td>When available: the exact <code>calculatePrice</code> breakdown (<code>nights</code>, <code>nightlyTotalPaise</code>, <code>discountPct</code>/<code>discountPaise</code>, <code>extraGuestFeePaise</code>, <code>cleaningFeePaise</code>, <code>subtotalPaise</code>, <code>serviceFeePaise</code>, <code>taxPaise</code>, <code>totalPaise</code>, <code>currency</code>, <code>totalFormatted</code>). When unavailable: <code>available:false</code>, <code>reason</code>, <code>message</code> and priced <code>alternatives</code>; “See availability” link instead of “Open listing”.</td>
+                    <td>Same <code>computeStayQuote</code> and <code>calculatePrice</code> path and workspace fees as checkout; validates guest counts, dates and listing rules.</td>
+                  </tr>
+                  <tr>
+                    <td><code>getCancellationPolicy</code></td>
+                    <td><code>slug</code>, <code>checkIn?</code>, <code>checkOut?</code></td>
+                    <td>Resolved policy (listing override → workspace default), label, summary and check-in/out times; when <code>checkIn</code> is supplied, <code>refundNowIfCancelled: { eligible, refundPct, refundPaise?, refundFormatted?, message }</code> (the refund amount also needs <code>checkOut</code>).</td>
+                    <td>Read-only; ineligible STRICT refunds report <code>refundPct: 0</code>, <code>refundPaise: 0</code>, <code>refundFormatted: "₹0"</code>. Published listings only.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Tool names not in the registry (including write-style names such as
+              <code>cancelBooking</code> or <code>deleteBooking</code>) return <code>null</code>; the
+              agent tells the model the tool is unknown and returns no link. The registry exports
+              exactly the six schemas above; <code>READ_ONLY_TOOL_NAMES</code> and unit tests assert this.
+            </p>
+
+            <h3>7.3 Agent loop, prompt and guardrails</h3>
+            <div class="grid cols-2">
+              <div class="card">
+                <h4>Bounded tool loop</h4>
+                <p>Each turn runs at most <code>maxToolCalls</code> (default 4) tool executions across iterations, with the remaining budget reflected in offered tool schemas. When the budget is spent, one final provider call runs with tools disabled to produce a text answer; repeated tool requests yield a friendly tool-limit fallback.</p>
+              </div>
+              <div class="card">
+                <h4>System prompt</h4>
+                <p><code>buildSystemPrompt()</code> injects today’s IST date, the static FAQ + dynamic fee/GST knowledge base, current page, listing slug, booking reference and whether the guest has supplied an email or is a signed-in owner. Raw emails, phones and secrets are never embedded in the prompt.</p>
+              </div>
+              <div class="card">
+                <h4>Prompt-injection defence</h4>
+                <p><code>detectPromptInjection()</code> flags attempts to ignore instructions, dump instructions/data, exfiltrate other guests’ bookings or inject SQL. The turn is refused with <code>INJECTION_REFUSAL_MESSAGE</code> before any provider call (zero tool calls, zero data access).</p>
+              </div>
+              <div class="card">
+                <h4>PII redaction</h4>
+                <p><code>redactPII()</code> masks emails (<code>[email]</code>), Indian mobile numbers (<code>[phone]</code>) and payment ids such as <code>pay_…</code>/<code>order_…</code>/<code>rzp_…</code>/<code>rfnd_…</code> (<code>[payment-id]</code>). <code>redactToolArgs()</code> recursively masks sensitive keys and strings, caps arrays at 20 items, and is applied before persisting tool audit rows and when serving admin logs.</p>
+              </div>
+              <div class="card">
+                <h4>Safe links</h4>
+                <p><code>sanitizeLinks()</code> accepts only same-origin relative paths (no <code>https://</code>, <code>//</code> or control characters), dedupes by href, trims labels (max 48 chars) and returns at most two links, prioritising the verified booking link. <code>done.links</code> is the only link surface in the UI.</p>
+              </div>
+              <div class="card">
+                <h4>Grounded answers &amp; fallback</h4>
+                <p>The model is instructed to use tools for every listing/booking/price/policy fact and not to guess. Empty/whitespace replies become a cautious fallback message. If no text was streamed, the fallback is emitted as a token so the client always receives an answer.</p>
+              </div>
+            </div>
+
+            <h3>7.4 Conversation session and persistence</h3>
+            <ul>
+              <li><strong>Ownership:</strong> signed-in users are keyed <code>user:&lt;userId&gt;</code>; anonymous guests are keyed <code>anon:&lt;uuid&gt;</code> from the HttpOnly <code>rh_assistant_sid</code> cookie (Path=/, SameSite=Lax, 30-day Max-Age, Secure in production). Missing or malformed cookies get a fresh UUID and a <code>Set-Cookie</code> header on the SSE response.</li>
+              <li><strong>Conversation continuity:</strong> a supplied <code>conversationId</code> is reused only if the conversation’s <code>sessionKey</code> matches (or, for signed-in users, the stored <code>userId</code> matches). Foreign or malformed ids silently start a fresh conversation — no error and no history leak.</li>
+              <li><strong>History:</strong> the last 12 user/assistant messages of the owned conversation are loaded in chronological order and redacted before being sent to the provider; tool audit rows are excluded from model history.</li>
+              <li><strong>Stored rows:</strong> <code>beginAssistantTurn()</code> stores the redacted user message immediately (cap 1,200 chars); <code>finishAssistantTurn()</code> stores one <code>role:"tool"</code> row per executed tool (name + redacted args, empty content) and the redacted assistant reply (cap 4,000 chars). Persistence failure after streaming is logged and does not break the response.</li>
+              <li><strong>Admin QA logs:</strong> <code>/admin/assistant</code> and <code>GET /api/admin/assistant/conversations</code> expose conversations to ADMIN only, with search across message content, tool names and user email/name; results are re-redacted and content truncated to 2,000 chars after query. <code>Cache-Control: no-store</code> prevents caching of sensitive logs.</li>
+            </ul>
+
+            <h3>7.5 Widget experience</h3>
+            <ul>
+              <li><code>AssistantWidget</code> renders a floating trigger on public and marketing layouts and lazily imports the chat panel; it derives page context from the pathname (<code>deriveAssistantContext</code>), memoised for stable callbacks.</li>
+              <li>Context-aware chips: listing pages suggest availability, price, policy and check-in questions; confirmation pages suggest check-in/cancellation; lookup pages suggest booking status and cancellation; other pages get general chips. Chips are also shown alongside fallback FAQ items.</li>
+              <li>Streaming UI shows user/assistant bubbles, tool status labels, source badges, safe CTA links and a “needs email” prompt when <code>needsEmailFor</code> is returned. Email captured in the widget is kept client-side for the session and sent as context to verify the booking.</li>
+              <li>On <code>ASSISTANT_UNAVAILABLE</code> or <code>RATE_LIMITED</code> (pre-stream) or an SSE <code>error</code>, the panel switches to the offline fallback message and static FAQ with a support email link; nothing is left hanging.</li>
+            </ul>
+
+            <div class="callout ok">
+              <strong>Phase 7 verification:</strong> 127 new unit tests across
+              <code>tests/unit/assistant-{safety,tools,agent,provider,admin-route}.test.ts</code>; total
+              suite 420/420. Runtime smoke against <code>next start</code> with a fake Ollama server
+              passed 13/13 checks: health payload, invalid JSON/payload 422, streamed tool/token/done
+              events with links and session cookie, conversation continuity with redacted provider
+              history, foreign-conversation isolation, 429 + <code>Retry-After</code>, admin API 401
+              and admin page redirect, stored DB row redaction, unreachable-Ollama 503 and
+              <code>ASSISTANT_ENABLED=false</code> 503. Smoke data was removed afterwards and the
+              local Ollama on port 11434 was left untouched.
+            </div>
+          </section>
+
+          <section id="security">
+            <p class="eyebrow">Section 8</p>
+            <h2><span class="sec-num">8</span> Security, privacy &amp; reliability</h2>
+
+            <h3>8.1 Authentication and authorisation</h3>
+            <ul>
+              <li><strong>Admin-only console:</strong> Auth.js v5 credentials provider verifies scrypt password hashes. Only ADMIN and MANAGER roles are allowed; OWNER/GUEST credentials are rejected with <code>not_authorised</code> and no session is created.</li>
+              <li><strong>Sessions:</strong> JWT strategy with 8-hour max age; JWT and session callbacks carry <code>user.id</code> and <code>role</code>. <code>/admin/login</code> redirects already-authenticated admins to <code>/admin</code>.</li>
+              <li><strong>Defence in depth:</strong> <code>proxy.ts</code> blocks unauthenticated/non-admin requests at the edge of every <code>/admin</code> page and <code>/api/admin</code> route; route handlers re-check <code>requireRole()</code> and admin pages call <code>requireAdminPage()</code>/<code>currentAdmin()</code>.</li>
+              <li><strong>Fine-grained roles:</strong> workspace billing/fee fields in settings are ADMIN-only (MANAGER gets 403); assistant conversation logs are ADMIN-only; other admin routes accept ADMIN or MANAGER.</li>
+              <li><strong>Guest access controls:</strong> booking lookup requires the reference plus the matching booking email; assistant booking lookups follow the same identity rule; guest self-cancel is only available within policy and before check-in.</li>
+            </ul>
+
+            <h3>8.2 Rate limiting</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Surface</th><th>Default limit</th><th>Response</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Assistant chat</td><td>20 requests / 10 min / IP (<code>ASSISTANT_RATE_LIMIT_PER_10MIN</code>)</td><td>429 <code>RATE_LIMITED</code> + <code>Retry-After</code></td></tr>
+                  <tr><td>Admin sign-in</td><td>10 attempts / 10 min / IP</td><td>Auth.js error <code>rate_limited</code></td></tr>
+                  <tr><td>Create booking</td><td>5 requests / 10 min / IP</td><td>429 <code>RATE_LIMITED</code></td></tr>
+                  <tr><td>Price quote</td><td>60 requests / min / IP</td><td>429 <code>RATE_LIMITED</code></td></tr>
+                  <tr><td>Booking lookup</td><td>30 requests / min / IP</td><td>429 <code>RATE_LIMITED</code></td></tr>
+                  <tr><td>Guest self-cancel</td><td>5 requests / hour / IP</td><td>429 <code>RATE_LIMITED</code></td></tr>
+                  <tr><td>Payment verify / mock checkout</td><td>30 requests / min / IP</td><td>429 <code>RATE_LIMITED</code> + <code>Retry-After</code></td></tr>
+                  <tr><td>Booking <code>.ics</code> download</td><td>30 requests / min / IP</td><td>429 <code>RATE_LIMITED</code> + <code>Retry-After</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout warn">
+              <strong>Deployment note:</strong> <code>lib/rate-limit.ts</code> is an in-memory sliding
+              window suitable for local development and single-instance deployments. A multi-instance
+              production deployment should replace its bucket store with Redis/Upstash while keeping the
+              same call sites.
+            </div>
+
+            <h3>8.3 Data protection and privacy</h3>
+            <ul>
+              <li>All admin mutations are captured in <code>audit_logs</code> within the same transaction as the change.</li>
+              <li>Booking data exposed to guests, tools and admin views is minimised: no internal notes, payment ids, phone numbers or manager ids in tool output; full address only for verified CONFIRMED bookings.</li>
+              <li>Assistant conversation storage redacts PII in message content and tool arguments, history is redacted before provider calls, and admin viewers re-redact on display.</li>
+              <li>Payment webhooks require raw-body HMAC signature verification and are deduped by event id; payment verification checks order ownership and checkout signature before confirming.</li>
+              <li>Uploads are restricted to JPG/PNG/WebP/AVIF, validated by MIME type, size (≤ 10 MB) and binary magic bytes/dimensions, capped at 12 images per listing, and stored under generated UUID filenames.</li>
+              <li>Runtime uploads are served through a dedicated route handler rather than exposing arbitrary filesystem paths; only managed upload URLs are accepted for deletion/updates.</li>
+              <li>Secrets stay in environment variables; <code>.env.example</code> contains placeholders only. Never commit <code>.env.local</code> or real keys.</li>
+            </ul>
+
+            <h3>8.4 Reliability and consistency</h3>
+            <ul>
+              <li><strong>Double-booking prevention:</strong> app-level transaction + row lock + database exclusion constraints; conflicts are mapped to 409 with helpful client UX.</li>
+              <li><strong>Hold expiry:</strong> 15-minute PENDING holds are released lazily on reads and via the protected cron endpoint; PAID holds are never expired.</li>
+              <li><strong>Money integrity:</strong> pure integer-paise engine shared by public quotes, checkout, admin manual bookings and the assistant; never trusts client-supplied prices.</li>
+              <li><strong>Time integrity:</strong> dates are calendar strings with pure UTC day math; display and policy windows use IST; Prisma adapter pins the Postgres session timezone to UTC to prevent timestamptz drift.</li>
+              <li><strong>Security headers:</strong> <code>Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'</code>, <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code>, restricted <code>Permissions-Policy</code>, HSTS in production, <code>poweredByHeader:false</code>.</li>
+              <li><strong>Graceful AI degradation:</strong> timeouts, provider errors, concurrency saturation and disabled config all resolve to a clear 503 or SSE error plus offline widget fallback — assistant failure never blocks booking flows.</li>
+              <li><strong>Health probe:</strong> <code>GET /api/health</code> distinguishes app liveness from database availability (503 when DB fails).</li>
+            </ul>
+          </section>
+
+          <section id="setup">
+            <p class="eyebrow">Section 9</p>
+            <h2><span class="sec-num">9</span> Configuration &amp; local setup</h2>
+
+            <h3>9.1 Prerequisites</h3>
+            <ul>
+              <li>Node.js 22+ (developed and verified on Node 24) and npm 10+.</li>
+              <li>PostgreSQL 16 — either via <code>docker compose up -d db</code> or any local/remote PostgreSQL instance.</li>
+              <li>Optional: Ollama for the local AI assistant (<code>qwen2.5:7b-instruct</code>); the app runs fine without it using the offline fallback.</li>
+              <li>Optional: Razorpay test account + webhook tunnel for real gateway testing; placeholder keys use the built-in mock checkout.</li>
+            </ul>
+
+            <h3>9.2 Quick start</h3>
+            <pre><code># 1. Install dependencies
+npm install
+
+# 2. Environment (copy and edit values as needed)
+cp .env.example .env.local          # Windows PowerShell: Copy-Item .env.example .env.local
+
+# 3. Start PostgreSQL (local Docker)
+docker compose up -d db
+
+# 4. Apply migrations and seed demo data
+npm run db:generate                 # regenerate Prisma client if schema changed
+npm run db:deploy                   # apply committed migrations
+npm run db:seed                     # idempotent demo data + demo credentials
+
+# 5. Run the app
+npm run dev                         # http://localhost:3000
+# or production build:
+npm run build &amp;&amp; npm start
+
+# 6. Optional: local AI assistant
+ollama pull qwen2.5:7b-instruct
+ollama serve                        # http://localhost:11434</code></pre>
+            <div class="callout">
+              <strong>Database note:</strong> <code>docker-compose.yml</code> defines a Postgres 16 service
+              (<code>rohouse</code>/<code>rohouse</code>, port 5432). During early development Docker
+              Desktop was unavailable on the build machine, so migrations and constraints were verified
+              against a temporary embedded PostgreSQL 16.16 instance on <code>localhost:5432</code>; no
+              repository files depend on that setup.
+            </div>
+
+            <h3>9.3 Environment variables</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Variable</th><th>Default / example</th><th>Purpose</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>NEXT_PUBLIC_APP_URL</code></td><td><code>http://localhost:3000</code></td><td>Canonical origin for metadata, sitemap, OG images and absolute links (no trailing slash).</td></tr>
+                  <tr><td><code>NEXT_PUBLIC_CURRENCY</code> / <code>NEXT_PUBLIC_LOCALE</code></td><td><code>INR</code> / <code>en-IN</code></td><td>Locale defaults; all money is stored in paise and formatted as ₹.</td></tr>
+                  <tr><td><code>APP_TIMEZONE</code></td><td><code>Asia/Kolkata</code></td><td>Display timezone (IST).</td></tr>
+                  <tr><td><code>DEFAULT_SERVICE_FEE_PCT</code> / <code>DEFAULT_TAX_PCT</code></td><td><code>12</code> / <code>0</code></td><td>Fallback workspace fees when no settings row exists; overridden by admin settings.</td></tr>
+                  <tr><td><code>DATABASE_URL</code></td><td><code>postgresql://rohouse:rohouse@localhost:5432/rohouse?schema=public</code></td><td>PostgreSQL connection string.</td></tr>
+                  <tr><td><code>AUTH_SECRET</code> / <code>AUTH_URL</code> / <code>AUTH_TRUST_HOST</code></td><td>long random secret / app URL / <code>true</code></td><td>Auth.js JWT signing and base URL configuration.</td></tr>
+                  <tr><td><code>PAYMENT_PROVIDER</code></td><td><code>razorpay</code></td><td>Payment integration selector.</td></tr>
+                  <tr><td><code>RAZORPAY_KEY_ID</code>, <code>RAZORPAY_KEY_SECRET</code>, <code>RAZORPAY_WEBHOOK_SECRET</code>, <code>NEXT_PUBLIC_RAZORPAY_KEY_ID</code></td><td>placeholders → mock checkout</td><td>Razorpay server keys, webhook signature secret and publishable key id.</td></tr>
+                  <tr><td><code>RESEND_API_KEY</code> / <code>EMAIL_FROM</code></td><td>empty / <code>bookings@rohouse.test</code></td><td>Resend API key; when empty, emails are written to <code>dev-mail/</code>.</td></tr>
+                  <tr><td><code>STORAGE_DRIVER</code></td><td><code>local</code></td><td>Listing photo storage; the local driver is implemented (S3 env vars are reserved placeholders).</td></tr>
+                  <tr><td><code>S3_*</code></td><td>empty / <code>ap-south-1</code></td><td>Reserved S3-compatible storage configuration (bucket, region, keys, endpoint).</td></tr>
+                  <tr><td><code>ASSISTANT_ENABLED</code></td><td><code>true</code></td><td>Enable/disable Ask RoHouse without code changes.</td></tr>
+                  <tr><td><code>LLM_PROVIDER</code></td><td><code>ollama</code></td><td><code>ollama</code> or <code>openai-compatible</code>.</td></tr>
+                  <tr><td><code>OLLAMA_BASE_URL</code>, <code>OLLAMA_MODEL</code>, <code>OLLAMA_TIMEOUT_MS</code></td><td><code>http://localhost:11434</code>, <code>qwen2.5:7b-instruct</code>, <code>20000</code></td><td>Local Ollama endpoint, model and per-call timeout.</td></tr>
+                  <tr><td><code>ASSISTANT_MAX_TOOL_CALLS</code>, <code>ASSISTANT_MAX_OUTPUT_TOKENS</code></td><td><code>4</code>, <code>600</code></td><td>Tool-call budget per turn and model output token cap.</td></tr>
+                  <tr><td><code>ASSISTANT_RATE_LIMIT_PER_10MIN</code>, <code>ASSISTANT_MAX_CONCURRENT</code></td><td><code>20</code>, <code>2</code></td><td>Per-IP chat limit and global provider concurrency cap.</td></tr>
+                  <tr><td><code>OPENAI_COMPAT_BASE_URL</code>, <code>OPENAI_COMPAT_API_KEY</code>, <code>OPENAI_COMPAT_MODEL</code></td><td>empty / <code>llama-3.1-8b-instant</code></td><td>Hosted OpenAI-compatible fallback (only when <code>LLM_PROVIDER=openai-compatible</code>).</td></tr>
+                  <tr><td><code>CRON_SECRET</code></td><td>random secret</td><td>Bearer token required by <code>GET /api/cron/expire-holds</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>9.4 npm scripts</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Script</th><th>Command</th><th>Purpose</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>dev</code></td><td><code>next dev</code></td><td>Start development server</td></tr>
+                  <tr><td><code>build</code> / <code>start</code></td><td><code>next build</code> / <code>next start</code></td><td>Production build and serve</td></tr>
+                  <tr><td><code>lint</code> / <code>lint:fix</code></td><td><code>eslint</code> / <code>eslint --fix</code></td><td>ESLint with Next.js core-web-vitals + TypeScript rules</td></tr>
+                  <tr><td><code>typecheck</code></td><td><code>tsc --noEmit</code></td><td>Strict TypeScript check</td></tr>
+                  <tr><td><code>format</code> / <code>format:check</code></td><td><code>prettier --write .</code> / <code>prettier --check .</code></td><td>Prettier with Tailwind class sorting</td></tr>
+                  <tr><td><code>test</code> / <code>test:watch</code> / <code>test:coverage</code></td><td><code>vitest run</code> / <code>vitest</code> / <code>vitest run --coverage</code></td><td>Unit/integration tests and coverage</td></tr>
+                  <tr><td><code>test:e2e</code></td><td><code>playwright test</code></td><td>Playwright end-to-end tests (full suite planned in Phase 9)</td></tr>
+                  <tr><td><code>db:generate</code></td><td><code>prisma generate</code></td><td>Generate Prisma client</td></tr>
+                  <tr><td><code>db:migrate</code> / <code>db:deploy</code></td><td><code>prisma migrate dev</code> / <code>prisma migrate deploy</code></td><td>Create/apply dev migrations / apply committed migrations</td></tr>
+                  <tr><td><code>db:seed</code></td><td><code>tsx prisma/seed.ts</code></td><td>Idempotent demo data seed</td></tr>
+                  <tr><td><code>db:studio</code></td><td><code>prisma studio</code></td><td>Database GUI</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>9.5 Demo data and credentials</h3>
+            <p>
+              <code>npm run db:seed</code> creates 5 users, 16 amenities, 14 listings (12 published + 2
+              drafts) across Goa, Mumbai, Jaipur and Manali with ₹1,200–₹18,000 nightly prices, gallery
+              images, 3 price overrides, 2 maintenance blocks and 21 bookings (12 confirmed, 3 cancelled
+              and 6 completed; 20 Razorpay and 1 manual). Re-running the seed is idempotent.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Role</th><th>Email</th><th>Password</th><th>Admin console access</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>ADMIN</td><td><code>admin@rohouse.test</code></td><td><code>Admin123!</code></td><td>Full access, including workspace settings &amp; assistant logs</td></tr>
+                  <tr><td>MANAGER</td><td><code>manager@rohouse.test</code></td><td><code>Manager123!</code></td><td>Admin console except workspace fields &amp; assistant logs</td></tr>
+                  <tr><td>OWNER</td><td><code>owner@rohouse.test</code></td><td><code>Owner123!</code></td><td>Rejected at admin sign-in</td></tr>
+                  <tr><td>GUEST</td><td><code>guest@rohouse.test</code></td><td><code>Guest123!</code></td><td>Rejected at admin sign-in</td></tr>
+                  <tr><td>GUEST</td><td><code>priya@rohouse.test</code></td><td><code>Guest123!</code></td><td>Rejected at admin sign-in</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout warn">
+              <strong>Local demo accounts only.</strong> Never run the seed against production or reuse
+              these passwords anywhere real. Replace <code>AUTH_SECRET</code>, Razorpay keys,
+              <code>CRON_SECRET</code> and other placeholders before any shared deployment.
+            </div>
+          </section>
+
+          <section id="testing">
+            <p class="eyebrow">Section 10</p>
+            <h2><span class="sec-num">10</span> Testing &amp; verification</h2>
+
+            <h3>10.1 Quality gates</h3>
+            <p>Each completed phase ended with these gates green:</p>
+            <pre><code>npm run lint          # ESLint — 0 problems
+npm run typecheck     # tsc --noEmit — clean
+npm run test          # Vitest — 24 files, 423 tests passing
+npm run format:check  # Prettier — all matched files formatted
+npm run build         # Next.js production build — succeeds</code></pre>
+
+            <h3>10.2 Test suite coverage</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Test file</th><th>Focus</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>tests/unit/utils.test.ts</code></td><td>CN helper, INR formatting, paise conversion, IST formatting, nights, phone normalisation (19 tests at Phase 0).</td></tr>
+                  <tr><td><code>tests/unit/pricing.test.ts</code></td><td>Pure pricing engine: nightly totals, extra guests, discounts, cleaning, service fee, tax, rounding and invalid inputs.</td></tr>
+                  <tr><td><code>tests/unit/availability.test.ts</code></td><td>Half-open range overlap, stay validation, day states, IST “today”, date helpers.</td></tr>
+                  <tr><td><code>tests/unit/booking-quote.test.ts</code>, <code>booking-policy.test.ts</code>, <code>booking-validation.test.ts</code>, <code>booking-infra.test.ts</code></td><td>Stay quotes and alternatives, cancellation policy windows/refunds, booking Zod schemas, idempotency/rate-limit/webhook plumbing helpers.</td></tr>
+                  <tr><td><code>tests/unit/razorpay.test.ts</code>, <code>ics.test.ts</code>, <code>image-meta.test.ts</code>, <code>password.test.ts</code>, <code>search-params.test.ts</code>, <code>seo.test.ts</code></td><td>Payment provider selection/signatures, ICS generation, image magic-byte sniffing, scrypt hashing, URL search state parsing, and canonical/metadata helpers.</td></tr>
+                  <tr><td><code>tests/unit/admin-*.test.ts</code> (6 files)</td><td>Admin validation and form conversion, bookings transitions/dates/pricing, stats calculations, calendar/block overlap, guest aggregation, workspace settings, assistant admin route.</td></tr>
+                  <tr><td><code>tests/unit/assistant-safety.test.ts</code></td><td>Request/context validation, link safety, reference/email extraction, SSE encoder/parser, PII/tool-arg redaction, prompt-injection detection, knowledge/prompt/FAQ/context helpers, tool schema labels.</td></tr>
+                  <tr><td><code>tests/unit/assistant-tools.test.ts</code></td><td>All six read-only tools against a fake DB: identity rules (matching/wrong/missing email, owner/non-owner, address only when CONFIRMED), redaction, pricing parity, refunds, draft hiding, unknown/write tools.</td></tr>
+                  <tr><td><code>tests/unit/assistant-agent.test.ts</code></td><td>Bounded tool loop, final text-only pass, tool-budget fallbacks, injection short-circuit, link prioritisation/cap, history redaction, provider error propagation, session/ownership helpers and turn persistence.</td></tr>
+                  <tr><td><code>tests/unit/assistant-provider.test.ts</code></td><td>Env config defaults/overrides/clamps, Ollama NDJSON streaming + tool chunks + timeout/concurrency/busy/tags, OpenAI-compatible SSE deltas + fragmented tool calls + error mapping.</td></tr>
+                  <tr><td><code>tests/unit/assistant-admin-route.test.ts</code></td><td>429/401/403/200 passthrough, query parsing (invalid limits), no-store, 500 INTERNAL on query failure.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <strong>Phase 8 added 3 tests</strong> (<code>tests/unit/seo.test.ts</code> and quote
+              percentage assertions); the total suite is <strong>423 tests in 24 files</strong>.
+              Tests that import DB-backed modules mock <code>@/lib/db</code> so unit runs never
+              require a live database; tool tests use an injected fake DB interface.
+            </p>
+
+            <h3>10.3 Build and runtime smoke verification</h3>
+            <ul>
+              <li><strong>Build:</strong> the production build compiles all pages and route handlers, including <code>/admin/assistant</code>, <code>/api/assistant/chat</code>, <code>/api/admin/assistant/conversations</code>, <code>/api/health</code>, the six info pages, <code>/opengraph-image</code>, <code>/twitter-image</code> and the per-listing OG/Twitter image routes.</li>
+              <li><strong>Phase 8 browser audit (Playwright + axe-core):</strong> 21 pages (13 public including info pages, confirmation, checkout and admin login + 8 admin pages) returned 200 with 0 console errors, 0 axe violations at 1440/360 px and no horizontal overflow at 360/768/1024/1440; the mobile menu, lazy calendar, lazy lightbox and admin booking drawer passed axe and focus/Escape checks; the skip link moves focus to <code>#main</code>, guest times render as lowercase 12-hour IST times (<code>1:00 pm</code> / <code>11:00 am</code>), fee/tax labels come from the server quote, the overlay CTA uses solid white with foreground ink, all 18 footer links return 200, OG/Twitter image routes return valid PNGs, the sitemap lists 20 URLs, <code>/api/health</code> returns 200, and payment verify/mock and booking <code>.ics</code> routes return 429 <code>RATE_LIMITED</code> at request 31. Found and fixed 5 initial contrast findings plus admin contrast/landmark/menu issues.</li>
+              <li><strong>Assistant runtime smoke (Phase 7):</strong> 13 checks against <code>next start</code> using a fake Ollama HTTP server — all passed (see §7.5).</li>
+              <li><strong>Phase 6 runtime smoke:</strong> 50 checks against the seeded DB covering access guards, settings, booking operations, manual booking pricing, calendar/block flows, <code>.ics</code> exports, guests directory and SSR settings controls, plus a browser pass. Seed data/audit logs were restored afterwards.</li>
+              <li><strong>Earlier phase smoke runs:</strong> Phase 4 booking/payment flows, Phase 5 admin listing CRUD/uploads/publish gating and Phase 6 verification are recorded in <code>dev/06-task-plan.md</code>.</li>
+            </ul>
+
+            <h3>10.4 Still to add</h3>
+            <ul>
+              <li>Playwright end-to-end suite for the five core flows (search → listing → checkout → confirmation → lookup) plus the assistant smoke flow (Phase 9).</li>
+              <li>CI workflow (GitHub Actions) running lint, typecheck, tests and build on pull requests (Phase 9).</li>
+              <li>Production smoke test on the deployed URL and launch checklist sign-off (Phase 9).</li>
+            </ul>
+          </section>
+
+          <section id="deployment">
+            <p class="eyebrow">Section 11</p>
+            <h2><span class="sec-num">11</span> Deployment &amp; operations</h2>
+
+            <h3>11.1 Topology</h3>
+            <ul>
+              <li><strong>Next.js app:</strong> Vercel (or any Node.js host) running Next.js 16 with <code>DATABASE_URL</code> pointing at a managed PostgreSQL instance (e.g. Neon <code>ap-south-1</code>).</li>
+              <li><strong>Database:</strong> PostgreSQL 16 with <code>btree_gist</code> available (required by the exclusion constraints). Apply migrations with <code>npm run db:deploy</code>; seed only non-production/demo environments.</li>
+              <li><strong>LLM:</strong> serverless platforms cannot run Ollama in-process. Run Ollama on a small GPU/CPU VM or container reachable over HTTPS and set <code>OLLAMA_BASE_URL</code>, or switch to <code>LLM_PROVIDER=openai-compatible</code> with a hosted endpoint and API key. The assistant fails gracefully with the offline fallback if the model host is down.</li>
+              <li><strong>Payments:</strong> configure Razorpay test/live keys and register the webhook endpoint <code>https://&lt;app-origin&gt;/api/webhooks/razorpay</code> with the matching webhook secret. Placeholder keys keep the built-in mock checkout for demos.</li>
+              <li><strong>Email:</strong> set <code>RESEND_API_KEY</code> and a verified <code>EMAIL_FROM</code>; without it, emails are written to <code>dev-mail/</code> and not delivered.</li>
+              <li><strong>Uploads:</strong> the implemented storage driver writes to <code>public/uploads/</code>. On immutable/serverless filesystems (e.g. Vercel) this directory is ephemeral, so an S3-compatible driver behind the existing <code>lib/storage.ts</code> surface is required before relying on runtime uploads in production (<code>S3_*</code> variables are reserved).</li>
+              <li><strong>Cron:</strong> schedule <code>GET /api/cron/expire-holds</code> (e.g. every 5 minutes) with <code>Authorization: Bearer &lt;CRON_SECRET&gt;</code>; lazy expiry also runs on booking reads as a safety net.</li>
+            </ul>
+
+            <h3>11.2 Production checklist</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Area</th><th>Checks</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Secrets</td><td>Strong <code>AUTH_SECRET</code>, real <code>DATABASE_URL</code> with TLS, Razorpay keys, <code>RAZORPAY_WEBHOOK_SECRET</code>, <code>CRON_SECRET</code>, Resend key; no demo passwords or placeholder secrets reused.</td></tr>
+                  <tr><td>Database</td><td>Migrations applied (<code>db:deploy</code>), <code>btree_gist</code> enabled, backups configured, UTC session timezone confirmed by the Prisma adapter.</td></tr>
+                  <tr><td>Networking</td><td>HTTPS only (HSTS enabled in production), <code>NEXT_PUBLIC_APP_URL</code> set to the canonical origin, <code>AUTH_URL</code> matching the deployment URL.</td></tr>
+                  <tr><td>Payments</td><td>Razorpay webhook configured and signature verified; verify endpoint and mock endpoint behaviour confirmed for the target keys.</td></tr>
+                  <tr><td>AI assistant</td><td>Model host reachable from the app runtime over HTTPS; <code>ASSISTANT_ENABLED</code> toggle verified; per-IP limit tuned; provider concurrency cap sized for the host.</td></tr>
+                  <tr><td>Observability</td><td>Uptime probe on <code>/api/health</code>; server logs monitored for assistant provider errors and persistence failures.</td></tr>
+                  <tr><td>Rate limiting</td><td>Replace the in-memory limiter with a shared store (Redis/Upstash) for multi-instance deployments.</td></tr>
+                  <tr><td>Docs &amp; runbooks</td><td>Backup/restore procedure and launch checklist signed off (tracked in Phase 9 / <code>07-testing-deployment.md</code> §9).</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>11.3 Operations notes</h3>
+            <ul>
+              <li><strong>Health monitoring:</strong> poll <code>GET /api/health</code>; a 503 means the database ping failed. The payload also exposes the assistant toggle so operators can confirm configuration.</li>
+              <li><strong>Booking hygiene:</strong> pending holds expire after 15 minutes; the cron endpoint and on-read expiry clear them. Captured payments arriving just after expiry are still verified before any expiry decision.</li>
+              <li><strong>Cache:</strong> public listings are cached; admin mutations invalidate the cache. If a settings or listing change is not visible, confirm cache invalidation ran and check the request is not serving a stale client cache.</li>
+              <li><strong>Assistant incident response:</strong> set <code>ASSISTANT_ENABLED=false</code> and restart/redeploy to disable chat immediately (widget falls back to FAQ); inspect redacted QA logs at <code>/admin/assistant</code> as ADMIN.</li>
+              <li><strong>Stored emails:</strong> development emails accumulate in <code>dev-mail/</code>; this folder is excluded from Prettier and should not be deployed or committed with sensitive content.</li>
+            </ul>
+          </section>
+
+          <section id="roadmap">
+            <p class="eyebrow">Section 12</p>
+            <h2><span class="sec-num">12</span> Roadmap &amp; known limitations</h2>
+
+            <h3>12.1 Phase roll-up</h3>
+            <div class="two-col">
+              <div class="card">
+                <h4>Phase 8 — Polish &amp; Hardening (done)</h4>
+                <p>
+                  Delivered and verified: responsive audit at 360/768/1024/1440, accessibility pass
+                  (keyboard, axe-core, focus order, labels, WCAG AA contrast tokens), empty/error/loading
+                  states, image <code>sizes</code> review, security pass (guards, rate limits, CSP +
+                  headers, upload validation), performance (lazy calendar/lightbox, keyboard/touch
+                  carousel), microcopy pass with server-quote fee/tax labels and lowercase 12-hour IST
+                  times, metadata/OG for every public page, six info pages and README completeness.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Phase 9 — Test &amp; Deploy (next)</h4>
+                <p>
+                  Full Playwright suite for the five core flows + assistant smoke, GitHub Actions CI
+                  (lint/typecheck/test/build), preview deploy on Vercel + Neon DB
+                  (<code>ap-south-1</code>), production LLM container or OpenAI-compatible fallback,
+                  production env vars + Razorpay webhook, production smoke test, documented backup/restore
+                  and launch checklist sign-off.
+                </p>
+              </div>
+            </div>
+
+            <h3>12.2 Known limitations and deliberate v1 choices</h3>
+            <ul>
+              <li><strong>Assistant is read-only:</strong> it cannot cancel, reschedule, refund or mutate data; those actions remain in the UI/APIs with explicit confirmation.</li>
+              <li><strong>Refunds are recorded as intent:</strong> actual Razorpay refund calls / reconciliation are not automated in v1.</li>
+              <li><strong>Local uploads only:</strong> <code>STORAGE_DRIVER=local</code> is implemented; S3-compatible storage is reserved for production hardening.</li>
+              <li><strong>In-memory rate limiting:</strong> per-process buckets reset on restart and are not shared across instances.</li>
+              <li><strong>Assistant model quality:</strong> the local 7B model depends on environment setup and may be slower on CPU; timeouts and the offline fallback keep the rest of the app unaffected.</li>
+              <li><strong>Reviews not exposed yet:</strong> the <code>reviews</code> table exists in the schema, but no guest review write/display flow is implemented in v1.</li>
+              <li><strong>No E2E CI yet:</strong> Playwright is installed/configured; the full automated E2E suite and CI pipeline land in Phase 9.</li>
+              <li><strong>Account features:</strong> the admin console uses credentials; guest-facing accounts/passwords are not part of v1 (booking lookup uses reference + email; assistant sessions use an anonymous cookie or signed-in user id).</li>
+            </ul>
+
+            <h3>12.3 Post-v1 backlog</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Item</th><th>Value</th><th>Effort</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Reviews + ratings</td><td>Trust</td><td>M</td></tr>
+                  <tr><td>Saved searches + alerts</td><td>Retention</td><td>S</td></tr>
+                  <tr><td>iCal import</td><td>Ops</td><td>M</td></tr>
+                  <tr><td>Owner payout reports</td><td>Ops</td><td>M</td></tr>
+                  <tr><td>Promo codes</td><td>Growth</td><td>S</td></tr>
+                  <tr><td>WhatsApp confirmations (Cloud API)</td><td>Retention</td><td>M</td></tr>
+                  <tr><td>Hindi + regional languages</td><td>Reach</td><td>L</td></tr>
+                  <tr><td>Assistant writes (cancel/reschedule via chat with confirmation)</td><td>Support</td><td>M</td></tr>
+                  <tr><td>Map-based search</td><td>Discovery</td><td>L</td></tr>
+                  <tr><td>Host messaging</td><td>Ops</td><td>L</td></tr>
+                  <tr><td>PWA + offline</td><td>Mobile</td><td>M</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="glossary">
+            <p class="eyebrow">Section 13</p>
+            <h2><span class="sec-num">13</span> Glossary</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Term</th><th>Meaning in RoHouse</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Hold / PENDING booking</strong></td><td>A 15-minute reservation that blocks dates while payment completes; expires automatically and is released.</td></tr>
+                  <tr><td><strong>Half-open range</strong></td><td><code>[checkIn, checkOut)</code> — the check-out day is available for another guest’s check-in.</td></tr>
+                  <tr><td><strong>Paise</strong></td><td>Integer subunit of the Indian rupee (₹1 = 100 paise); all stored/calculated money uses paise to avoid floating-point errors.</td></tr>
+                  <tr><td><strong>IST</strong></td><td>Indian Standard Time (<code>Asia/Kolkata</code>): check-in/out wall-clock rules, display and cancellation windows; storage is UTC.</td></tr>
+                  <tr><td><strong>Workspace settings</strong></td><td>Singleton admin configuration (<code>id="default"</code>) for service fee %, GST %, GSTIN, default cancellation policy and notification email.</td></tr>
+                  <tr><td><strong>Ask RoHouse</strong></td><td>Read-only AI booking assistant widget + <code>POST /api/assistant/chat</code> SSE endpoint backed by Ollama or an OpenAI-compatible model.</td></tr>
+                  <tr><td><strong>Tool call</strong></td><td>A model-requested invocation of one of six read-only domain functions (<code>lookupBooking</code>, <code>getListing</code>, <code>searchListings</code>, <code>checkAvailability</code>, <code>quotePrice</code>, <code>getCancellationPolicy</code>).</td></tr>
+                  <tr><td><strong>SSE</strong></td><td>Server-Sent Events: the streaming transport for assistant <code>token</code>/<code>tool</code>/<code>done</code>/<code>error</code> events.</td></tr>
+                  <tr><td><strong>PII redaction</strong></td><td>Replacing emails, Indian phone numbers and payment ids with <code>[email]</code>, <code>[phone]</code>, <code>[payment-id]</code> before storage or logging.</td></tr>
+                  <tr><td><strong>Pending hold expiry</strong></td><td>Lazy + cron cleanup of expired PENDING bookings (never PAID ones) so dates reopen.</td></tr>
+                  <tr><td><strong>Exclusion constraint</strong></td><td>PostgreSQL range constraint backed by <code>btree_gist</code> preventing overlapping active bookings or blocks at the database level.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <footer class="doc-footer">
+            <span>RoHouse — Application Documentation · v0.1.0 · 25 December 2026</span>
+            <span>Source of truth: repository code + <code>dev/</code> planning docs</span>
+          </footer>
+        </article>
+      </main>
+    </div>
+  </body>
+</html>

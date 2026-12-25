@@ -56,6 +56,7 @@ export function BookingsPagination({
             </Link>
           ) : (
             <span
+              role="link"
               aria-disabled="true"
               aria-label="Previous page"
               className={cn(
@@ -109,6 +110,7 @@ export function BookingsPagination({
             </Link>
           ) : (
             <span
+              role="link"
               aria-disabled="true"
               aria-label="Next page"
               className={cn(

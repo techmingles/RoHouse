@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiError, validationError } from "@/lib/api";
+import { DEFAULT_SERVICE_FEE_PCT, DEFAULT_TAX_PCT } from "@/lib/constants";
 import { priceQuoteSchema } from "@/lib/validation/bookings";
 import { quoteListingStay } from "@/lib/booking-service";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -66,6 +67,8 @@ export async function POST(
       cleaningFeePaise: 0,
       serviceFeePaise: 0,
       taxPaise: 0,
+      serviceFeePct: DEFAULT_SERVICE_FEE_PCT,
+      taxPct: DEFAULT_TAX_PCT,
       totalPaise: 0,
       totalFormatted: "₹0",
       currency: "INR",

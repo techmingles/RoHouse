@@ -6,7 +6,11 @@ export default function RootNotFound() {
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader variant="solid" />
-      <main className="flex flex-1 items-center">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="flex flex-1 items-center focus:outline-none"
+      >
         <NotFoundContent />
       </main>
       <SiteFooter />

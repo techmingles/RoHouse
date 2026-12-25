@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { apiError, validationError } from "@/lib/api";
 import { verifyPaymentSchema } from "@/lib/validation/bookings";
 import { verifyBookingPayment } from "@/lib/booking-service";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+
+const RATE_LIMIT = { limit: 30, windowMs: 60_000 };
 
 /**
  * POST /api/payments/verify — verify the Razorpay Checkout signature
@@ -9,6 +12,16 @@ import { verifyBookingPayment } from "@/lib/booking-service";
  * booking, then mark it CONFIRMED + PAID and send the confirmation email.
  */
 export async function POST(request: Request) {
+  const limit = checkRateLimit(`payments-verify:${getClientIp(request)}`, RATE_LIMIT);
+  if (!limit.allowed) {
+    return apiError(
+      429,
+      "RATE_LIMITED",
+      "Too many payment verification attempts. Please try again shortly.",
+      { retryAfterSeconds: limit.retryAfterSeconds },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

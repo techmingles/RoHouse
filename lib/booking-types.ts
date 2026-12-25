@@ -42,6 +42,9 @@ export type PriceQuote = {
   cleaningFeePaise: number;
   serviceFeePaise: number;
   taxPaise: number;
+  /** Effective percentages used to compute the fee/tax lines. */
+  serviceFeePct: number;
+  taxPct: number;
   totalPaise: number;
   totalFormatted: string;
   currency: "INR";

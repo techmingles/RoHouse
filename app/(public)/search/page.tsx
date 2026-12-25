@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SearchContent } from "@/app/(public)/search/search-content";
 import { SearchResultsSkeleton } from "@/app/(public)/search/search-skeleton";
+import { pageMetadata } from "@/lib/seo";
 import type { SearchParamsRecord } from "@/lib/search-params";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Find your stay",
   description:
     "Search verified apartments, villas, studios and lofts across Goa, Mumbai, Jaipur and Manali. Filter by dates, price, amenities and property type with transparent ₹ pricing.",
-  alternates: { canonical: "/search" },
-};
+  path: "/search",
+});
 
 export type SearchPageProps = {
   searchParams: Promise<SearchParamsRecord>;

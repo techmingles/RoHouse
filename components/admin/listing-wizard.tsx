@@ -735,7 +735,7 @@ export function ListingWizard({
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[228px_minmax(0,1fr)]">
-        <aside className="hidden lg:block">
+        <div className="hidden lg:block">
           <div className="sticky top-6 rounded-xl border border-border bg-card p-2 shadow-sm">
             <WizardStepNav
               current={step}
@@ -745,7 +745,7 @@ export function ListingWizard({
               variant="sidebar"
             />
           </div>
-        </aside>
+        </div>
 
         <div className="min-w-0 space-y-4">
           <div className="rounded-xl border border-border bg-card px-2 py-2 shadow-sm lg:hidden">

@@ -87,6 +87,8 @@ export function buildQuote(params: {
       nightlyPricePaise: override.nightlyPricePaise,
     })),
   });
+  const serviceFeePct = fees?.serviceFeePct ?? DEFAULT_SERVICE_FEE_PCT;
+  const taxPct = fees?.taxPct ?? DEFAULT_TAX_PCT;
   const breakdown = calculatePrice({
     nightly,
     cleaningFeePaise: listing.cleaningFeePaise,
@@ -95,8 +97,8 @@ export function buildQuote(params: {
     adults: input.adults,
     children: input.children,
     infants: input.infants,
-    serviceFeePct: fees?.serviceFeePct ?? DEFAULT_SERVICE_FEE_PCT,
-    taxPct: fees?.taxPct ?? DEFAULT_TAX_PCT,
+    serviceFeePct,
+    taxPct,
     weeklyDiscountPct: listing.weeklyDiscountPct,
     monthlyDiscountPct: listing.monthlyDiscountPct,
   });
@@ -111,6 +113,8 @@ export function buildQuote(params: {
     cleaningFeePaise: breakdown.cleaningFeePaise,
     serviceFeePaise: breakdown.serviceFeePaise,
     taxPaise: breakdown.taxPaise,
+    serviceFeePct,
+    taxPct,
     totalPaise: breakdown.totalPaise,
     totalFormatted: formatINR(breakdown.totalPaise),
     currency: "INR",

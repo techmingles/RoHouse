@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 import { CalendarCheck, Star, Users } from "lucide-react";
-import {
-  CANCELLATION_POLICIES,
-  DEFAULT_SERVICE_FEE_PCT,
-  DEFAULT_TAX_PCT,
-  type CancellationPolicyKey,
-} from "@/lib/constants";
+import { CANCELLATION_POLICIES, type CancellationPolicyKey } from "@/lib/constants";
 import { formatDateRangeIST, formatINR, nightsBetween } from "@/lib/utils";
 import { formatGuestsLabel } from "@/lib/guests";
 import { useBooking } from "@/components/booking/booking-context";
@@ -198,14 +193,11 @@ export function PricePanel({ listing }: { listing: PricePanelListing }) {
               <Row label="Cleaning fee" value={formatINR(quote.cleaningFeePaise)} />
             )}
             <Row
-              label={`Service fee (${DEFAULT_SERVICE_FEE_PCT}%)`}
+              label={`Service fee (${quote.serviceFeePct}%)`}
               value={formatINR(quote.serviceFeePaise)}
             />
             {quote.taxPaise > 0 && (
-              <Row
-                label={`Tax (${DEFAULT_TAX_PCT}%)`}
-                value={formatINR(quote.taxPaise)}
-              />
+              <Row label={`Tax (${quote.taxPct}%)`} value={formatINR(quote.taxPaise)} />
             )}
             <div className="mt-1 flex items-center justify-between gap-4 border-t border-border pt-3 text-base font-semibold">
               <span>Total</span>

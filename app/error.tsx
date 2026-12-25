@@ -10,7 +10,11 @@ export default function AppError({
   retry: () => void;
 }) {
   return (
-    <main className="flex flex-1 items-center">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="flex flex-1 items-center focus:outline-none"
+    >
       <ErrorState error={error} retry={retry} />
     </main>
   );

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,11 +9,20 @@ import {
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
-import { APP_TAGLINE } from "@/lib/constants";
+import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { pageMetadata } from "@/lib/seo";
 import { SearchBar } from "@/components/search/search-bar";
 import { ListingGrid } from "@/components/listing/listing-grid";
 import { ListingGridSkeleton } from "@/components/listing/listing-card-skeleton";
 import { getDestinationTiles, getFeaturedListings } from "@/lib/listings";
+
+export const metadata: Metadata = pageMetadata({
+  title: `${APP_NAME} — ${APP_TAGLINE}`,
+  description:
+    "Verified short-term rental apartments, villas and stays across India. Transparent pricing in ₹, live availability, UPI-friendly checkout.",
+  path: "/",
+  absoluteTitle: true,
+});
 
 const HERO_IMAGE =
   "https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=2000";
@@ -103,7 +113,37 @@ function HeroSection() {
 
 async function FeaturedSection() {
   const listings = await getFeaturedListings();
-  if (listings.length === 0) return null;
+  if (listings.length === 0) {
+    return (
+      <section
+        className="container-page py-14 md:py-20"
+        aria-labelledby="featured-heading"
+      >
+        <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+          Handpicked for you
+        </p>
+        <h2 id="featured-heading" className="mt-1 text-2xl font-semibold md:text-3xl">
+          Featured stays
+        </h2>
+        <div className="mt-8 rounded-2xl border border-dashed border-border bg-muted/30 px-6 py-10 text-center">
+          <p className="text-base font-medium text-foreground">
+            New verified stays are on the way.
+          </p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+            We&apos;re adding handpicked homes in Goa, Mumbai, Jaipur and Manali. Browse
+            all stays or check back soon.
+          </p>
+          <Link
+            href="/search"
+            className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-hover"
+          >
+            Browse stays
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

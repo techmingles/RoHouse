@@ -14,7 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { BookingProvider } from "@/components/booking/booking-context";
-import { DateRangePicker } from "@/components/booking/date-range-picker";
+import { DateRangePicker } from "@/components/booking/date-range-picker-lazy";
 import { PricePanel } from "@/components/booking/price-panel";
 import { MobileReserveBar } from "@/components/booking/mobile-reserve-bar";
 import { AmenityGrid } from "@/components/listing/amenity-grid";
@@ -443,7 +443,10 @@ async function ListingDetailContent({ params }: PageParams) {
             </section>
           </div>
 
-          <aside className="lg:col-span-5 xl:col-span-4">
+          <aside
+            aria-label="Stay pricing and booking"
+            className="lg:col-span-5 xl:col-span-4"
+          >
             <div className="lg:sticky lg:top-24">
               <PricePanel
                 listing={{

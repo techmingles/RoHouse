@@ -38,6 +38,12 @@ export const metadata: Metadata = {
     description:
       "Verified short-term rentals across Goa, Mumbai, Jaipur and Manali. Transparent ₹ pricing and instant availability.",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: `${APP_NAME} — ${APP_TAGLINE}`,
+    description:
+      "Verified short-term rentals across Goa, Mumbai, Jaipur and Manali. Transparent ₹ pricing and instant availability.",
+  },
 };
 
 export const viewport: Viewport = {
@@ -53,6 +59,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       className={`${inter.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
+        <a
+          href="#main"
+          className="sr-only rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:shadow-lg focus-visible:outline-none"
+        >
+          Skip to main content
+        </a>
         <TooltipProvider delayDuration={200}>
           {children}
           <Toaster position="bottom-center" richColors closeButton />

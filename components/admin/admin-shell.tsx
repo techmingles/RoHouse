@@ -17,6 +17,7 @@ import {
   Menu,
   Plus,
   Settings,
+  Sparkles,
   Users,
 } from "lucide-react";
 import { RoofGlyph } from "@/components/brand/roof-glyph";
@@ -50,6 +51,7 @@ type NavItem = {
   href: string;
   icon: typeof LayoutDashboard;
   exact?: boolean;
+  adminOnly?: boolean;
 };
 
 const NAV_ITEMS: NavItem[] = [
@@ -58,6 +60,12 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Bookings", href: "/admin/bookings", icon: CalendarCheck },
   { label: "Calendar", href: "/admin/calendar", icon: CalendarDays },
   { label: "Guests", href: "/admin/guests", icon: Users },
+  {
+    label: "Assistant logs",
+    href: "/admin/assistant",
+    icon: Sparkles,
+    adminOnly: true,
+  },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
@@ -84,14 +92,17 @@ function isActive(pathname: string, item: NavItem): boolean {
 
 function NavLinks({
   pathname,
+  role,
   onNavigate,
 }: {
   pathname: string;
+  role: AdminShellUser["role"];
   onNavigate?: () => void;
 }) {
+  const items = NAV_ITEMS.filter((item) => !item.adminOnly || role === "ADMIN");
   return (
     <nav aria-label="Admin" className="flex flex-col gap-1">
-      {NAV_ITEMS.map((item) => {
+      {items.map((item) => {
         const active = isActive(pathname, item);
         const Icon = item.icon;
         return (
@@ -147,7 +158,7 @@ function SidebarBody({
         </Link>
       </div>
       <div className="flex-1 overflow-y-auto px-3 py-4">
-        <NavLinks pathname={pathname} onNavigate={onNavigate} />
+        <NavLinks pathname={pathname} role={user.role} onNavigate={onNavigate} />
         <div className="mt-6 px-1">
           <Button asChild size="sm" className="w-full justify-center">
             <Link href="/admin/listings/new" onClick={onNavigate}>
@@ -198,7 +209,10 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
+      <aside
+        aria-label="Admin sidebar"
+        className="sticky top-0 hidden h-screen w-[248px] shrink-0 border-r border-sidebar-border bg-sidebar lg:block"
+      >
         <SidebarBody user={user} pathname={pathname} />
       </aside>
 
@@ -267,13 +281,16 @@ export function AdminShell({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Account menu"
                   className="flex items-center gap-2 rounded-full border border-transparent p-0.5 pr-1.5 transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
-                  <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary"
+                  >
                     {initials(user.name)}
                   </span>
                   <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
+                  <span className="sr-only">Account menu</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
@@ -303,7 +320,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
           <div className="mx-auto w-full max-w-[1200px] p-6 lg:p-8">{children}</div>
         </main>
       </div>

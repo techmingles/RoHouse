@@ -28,7 +28,11 @@ function sanitizeNext(raw: string | undefined): string {
 
 export default function AdminLoginPage({ searchParams }: PageProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-10">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-10 focus:outline-none"
+    >
       <Suspense fallback={<LoginFallback />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>

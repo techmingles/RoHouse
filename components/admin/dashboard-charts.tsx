@@ -67,7 +67,7 @@ export function RevenueChart({ data }: { data: MonthlyRevenuePoint[] }) {
   }
 
   return (
-    <div className="h-[260px] w-full" aria-label="Monthly revenue chart">
+    <div role="img" className="h-[260px] w-full" aria-label="Monthly revenue chart">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}

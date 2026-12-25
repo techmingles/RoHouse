@@ -2,6 +2,8 @@
 
 **Find your next stay.** An India-first short-term vacation rental marketplace — verified apartments, villas and lofts across Goa, Mumbai, Jaipur and Manali — with transparent ₹ pricing, live availability, a property-manager console, and a self-hosted AI booking assistant.
 
+> Application documentation (v0.1.0, HTML + Word `.doc`): [`documentation/`](./documentation/README.md).
+>
 > Planning & engineering docs live in [`dev/`](./dev/README.md). Master build prompt: [`prompt.md`](./prompt.md).
 
 ## Status
@@ -15,9 +17,9 @@
 | 4     | Booking engine + Razorpay                                                  | ✅ Done |
 | 5     | Admin auth & listings CRUD                                                 | ✅ Done |
 | 6     | Admin bookings & calendar                                                  | ✅ Done |
-| 7     | AI booking assistant (local Ollama model)                                  | ⏳ Next |
-| 8     | Polish & hardening                                                         | ⏳      |
-| 9     | Tests & deployment                                                         | ⏳      |
+| 7     | AI booking assistant (local Ollama model)                                  | ✅ Done |
+| 8     | Polish & hardening                                                         | ✅ Done |
+| 9     | Tests & deployment                                                         | ⏳ Next |
 
 Full plan: [`dev/06-task-plan.md`](./dev/06-task-plan.md) · AI assistant spec: [`dev/09-ai-booking-assistant.md`](./dev/09-ai-booking-assistant.md)
 
@@ -83,16 +85,19 @@ npm run dev                      # http://localhost:3000
 
 All variables are documented in [`.env.example`](./.env.example). Key ones:
 
-| Variable                                      | Notes                                                                                                                                               |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                | PostgreSQL connection string                                                                                                                        |
-| `AUTH_SECRET` / `AUTH_URL`                    | Auth.js v5 session config                                                                                                                           |
-| `NEXT_PUBLIC_CURRENCY` / `NEXT_PUBLIC_LOCALE` | `INR` / `en-IN`                                                                                                                                     |
-| `APP_TIMEZONE`                                | `Asia/Kolkata`                                                                                                                                      |
-| `RAZORPAY_*`                                  | Razorpay test/live keys + webhook secret (placeholder keys run built-in mock checkout; emails/confirmations go to `dev-mail/` when Resend is unset) |
-| `OLLAMA_BASE_URL` / `OLLAMA_MODEL`            | Local LLM for the booking assistant (`qwen2.5:7b-instruct`)                                                                                         |
-| `ASSISTANT_ENABLED`                           | Toggle the assistant without redeploying code                                                                                                       |
-| `STORAGE_DRIVER`                              | `local` (dev) or `s3` (prod)                                                                                                                        |
+| Variable                                                | Notes                                                                                                                                               |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                          | PostgreSQL connection string                                                                                                                        |
+| `AUTH_SECRET` / `AUTH_URL`                              | Auth.js v5 session config                                                                                                                           |
+| `NEXT_PUBLIC_CURRENCY` / `NEXT_PUBLIC_LOCALE`           | `INR` / `en-IN`                                                                                                                                     |
+| `APP_TIMEZONE`                                          | `Asia/Kolkata`                                                                                                                                      |
+| `RAZORPAY_*`                                            | Razorpay test/live keys + webhook secret (placeholder keys run built-in mock checkout; emails/confirmations go to `dev-mail/` when Resend is unset) |
+| `OLLAMA_BASE_URL` / `OLLAMA_MODEL`                      | Local LLM for the booking assistant (`qwen2.5:7b-instruct`)                                                                                         |
+| `LLM_PROVIDER`                                          | `ollama` (default) or `openai-compatible` (`OPENAI_COMPAT_BASE_URL`, `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_MODEL`)                                |
+| `ASSISTANT_ENABLED`                                     | Toggle the assistant without redeploying code (`false`/`0`/`off` disables it; the widget shows the offline FAQ fallback)                            |
+| `ASSISTANT_RATE_LIMIT_PER_10MIN`                        | Per-IP chat limit (default 20 per 10 minutes; over-limit returns `429 RATE_LIMITED` + `Retry-After`)                                                |
+| `ASSISTANT_MAX_TOOL_CALLS` / `ASSISTANT_MAX_CONCURRENT` | Tool calls per user turn (default 4, max 8) / concurrent model requests (default 2)                                                                 |
+| `STORAGE_DRIVER`                                        | `local` (dev) or `s3` (prod)                                                                                                                        |
 
 ## Local AI assistant (Ollama)
 
@@ -102,6 +107,25 @@ ollama serve        # http://localhost:11434
 ```
 
 Set `ASSISTANT_ENABLED=true` and `LLM_PROVIDER=ollama` in `.env.local`. In production, run Ollama on a small GPU/CPU VM or container and point `OLLAMA_BASE_URL` at it over HTTPS (serverless platforms like Vercel cannot run Ollama in-process). An OpenAI-compatible fallback is supported via `LLM_PROVIDER=openai-compatible`.
+
+**What "Ask RoHouse" does**
+
+- Floating launcher on public and marketing pages (lazy-loaded panel with streaming answers, context-aware suggestion chips on listing detail, booking confirmation and trip lookup pages, and CTA links to listings/bookings). Server-sent events come from `POST /api/assistant/chat` (`token`, `tool`, `done`, `error`).
+- **Read-only** tool-calling over six domain tools: `lookupBooking`, `getListing`, `searchListings`, `checkAvailability`, `quotePrice`, `getCancellationPolicy` — all reuse the same pricing/availability/policy modules as the public site, so AI quotes match checkout (integer paise, `formatINR`, IST dates). No write tool exists; max 4 tool calls per turn plus a final text-only pass.
+- **Booking privacy:** booking lookups require the booking reference **and** the email used to book, or a signed-in owner session. A wrong email returns a refusal with no booking data and no link. Tools never expose guest phone numbers, payment ids, internal notes or manager ids, and addresses are only revealed for `CONFIRMED` bookings.
+- **Guardrails & logs:** prompt-injection attempts are refused before any model call; replies are limited to safe internal links; emails, Indian phone numbers and payment ids are redacted before `assistant_messages` content/tool args are stored, and again when admins view them. Conversations are scoped to the signed-in user or an HttpOnly `rh_assistant_sid` cookie (30 days). Admins can review recent conversations at `/admin/assistant` (or `GET /api/admin/assistant/conversations`), and anonymous/manager requests are rejected (`401` / `403`). Rate limit is 20 messages per 10 minutes per IP.
+- **Offline fallback:** when the assistant is disabled, over the rate limit, or Ollama is unreachable, `/api/assistant/chat` returns `503 ASSISTANT_UNAVAILABLE` (or `429 RATE_LIMITED`) and the widget shows a friendly message plus static FAQ items and a support email link instead of failing.
+- **Health probe:** `GET /api/health` returns `{ ok, db, assistant, version }` (`200` when the database responds, `503` otherwise; `Cache-Control: no-store`) for uptime checks.
+
+## Polish & hardening (Phase 8)
+
+- **Accessibility & responsive:** every public and admin page was audited with axe-core at 1440 px and 360 px (0 violations) and checked for horizontal overflow at 360/768/1024/1440. Skip link targets `#main`, named landmarks (`Admin sidebar`, `Price breakdown`, `Stay pricing`, `Stay pricing and booking`), focus-trapped mobile menu / lightbox / admin booking drawer with Escape restore, `role="img"` charts, `role="link"` disabled pagination and WCAG AA contrast tokens (primary `#b0432c`, hover `#8f3524`, warning `#855512`; dark warning `#e0a23f`).
+- **Security:** CSP (`frame-ancestors 'none'; base-uri 'self'; object-src 'none'`), HSTS in production, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `Permissions-Policy` on every response; 30/min/IP rate limits on payment verification, mock payments and booking `.ics` downloads (in addition to the limits listed in `.env.example`); admin guards on every page/API; strict image validation on uploads.
+- **Metadata, SEO & content:** `pageMetadata()` emits canonical, Open Graph and Twitter cards for every public page; root site cards render from `lib/og-image.tsx` (`/opengraph-image`, `/twitter-image`); listing pages keep hashed per-listing images; `/sitemap.xml` lists 20 URLs including the info pages. New guest help pages: `/how-it-works`, `/about`, `/help`, `/cancellation-policies`, `/privacy`, `/terms` (linked from the footer).
+- **Performance & states:** calendar and lightbox load lazily (`next/dynamic`), the gallery supports keyboard and touch swipe, `next/image` uses explicit `sizes` everywhere; skeletons, empty states, error boundaries with `retry` and loading states cover home/search/listing/checkout/admin views.
+- **Copy & pricing labels:** fee/tax labels come from the server quote (`PriceQuote.serviceFeePct` / `taxPct`), and all guest-facing stay times render as lowercase 12-hour IST labels (`1:00 pm`, `11:00 am`).
+
+See [`dev/06-task-plan.md`](./dev/06-task-plan.md) Phase 8 for the full audit evidence.
 
 ## Demo credentials
 

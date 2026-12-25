@@ -303,6 +303,38 @@ describe("buildQuote", () => {
     expect(quote.currency).toBe("INR");
     expect(quote.minNights).toBe(1);
   });
+
+  it("exposes the effective fee and tax percentages used in the quote", () => {
+    const input = {
+      checkIn: "2027-01-10",
+      checkOut: "2027-01-15",
+      adults: 2,
+      children: 0,
+      infants: 0,
+    };
+    const defaults = buildQuote({ listing: LISTING, overrides: [], input });
+    expect(defaults.serviceFeePct).toBe(12);
+    expect(defaults.taxPct).toBe(0);
+
+    const custom = buildQuote({
+      listing: LISTING,
+      overrides: [],
+      input,
+      fees: { serviceFeePct: 8, taxPct: 5 },
+    });
+    expect(custom.serviceFeePct).toBe(8);
+    expect(custom.taxPct).toBe(5);
+    expect(custom.serviceFeePaise).toBe(96000); // 8% of ₹12,000 nightly
+    expect(custom.taxPaise).toBeGreaterThan(0);
+    expect(custom.totalPaise).toBe(
+      custom.nightlyTotalPaise -
+        custom.discountPaise +
+        custom.extraGuestFeePaise +
+        custom.cleaningFeePaise +
+        custom.serviceFeePaise +
+        custom.taxPaise,
+    );
+  });
 });
 
 describe("findAlternativeRanges", () => {

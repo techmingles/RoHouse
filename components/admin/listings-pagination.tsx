@@ -54,6 +54,7 @@ export function ListingsPagination({
             </Link>
           ) : (
             <span
+              role="link"
               aria-disabled="true"
               aria-label="Previous page"
               className={cn(
@@ -107,6 +108,7 @@ export function ListingsPagination({
             </Link>
           ) : (
             <span
+              role="link"
               aria-disabled="true"
               aria-label="Next page"
               className={cn(

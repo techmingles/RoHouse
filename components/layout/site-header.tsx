@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { APP_NAME } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { RoofGlyph } from "@/components/brand/roof-glyph";
@@ -57,7 +57,8 @@ function SiteHeaderContent({ variant }: { variant?: SiteHeaderVariant }) {
   const resolved = variant ?? (pathname === "/" ? "overlay" : "solid");
   const overlay = resolved === "overlay";
   const ink = overlay ? "text-white" : "text-foreground";
-  const muted = overlay ? "text-white/80" : "text-muted-foreground";
+  const muted = overlay ? "text-white" : "text-muted-foreground";
+  const navHover = overlay ? "hover:text-white/80" : "hover:text-foreground";
   const border = overlay ? "border-white/20" : "border-border";
   const bg = overlay ? "bg-transparent" : "bg-card/90";
   const pos = overlay ? "absolute" : "sticky top-0";
@@ -82,7 +83,7 @@ function SiteHeaderContent({ variant }: { variant?: SiteHeaderVariant }) {
             <Link
               key={link.href}
               href={link.href}
-              className={`${muted} hover:${overlay ? "text-white" : "text-foreground"}`}
+              className={`${muted} transition-colors ${navHover}`}
             >
               {link.label}
             </Link>
@@ -90,8 +91,8 @@ function SiteHeaderContent({ variant }: { variant?: SiteHeaderVariant }) {
         </nav>
         <div className="hidden items-center gap-3 sm:flex">
           <Link
-            href="/auth/signin"
-            className={`text-sm font-medium ${muted} hover:${overlay ? "text-white" : "text-foreground"}`}
+            href="/admin/login"
+            className={`text-sm font-medium ${muted} transition-colors ${navHover}`}
           >
             Sign in
           </Link>
@@ -101,7 +102,7 @@ function SiteHeaderContent({ variant }: { variant?: SiteHeaderVariant }) {
             size="sm"
             className={
               overlay
-                ? "border-white/30 text-white hover:bg-white/20 hover:text-white"
+                ? "border-white/40 bg-white text-foreground hover:bg-white/90 hover:text-foreground"
                 : undefined
             }
           >
@@ -116,13 +117,59 @@ function SiteHeaderContent({ variant }: { variant?: SiteHeaderVariant }) {
 
 function MobileMenu({ overlay }: { overlay: boolean }) {
   const [open, setOpen] = useState(false);
-  const ink = overlay ? "text-white" : "text-foreground";
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Only the trigger sits on the hero overlay; the dialog itself is always a
+  // solid card, so its contents use foreground ink regardless of the header.
+  const triggerInk = overlay ? "text-white" : "text-foreground";
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusables = dialogRef.current?.querySelectorAll<HTMLElement>(
+        "a[href], button:not([disabled])",
+      );
+      const first = focusables?.[0];
+      const last = focusables?.[focusables.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  function closeAndRestoreFocus() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
 
   return (
     <div className="sm:hidden">
       <button
+        ref={triggerRef}
         type="button"
-        className={`flex size-9 items-center justify-center rounded-lg ${ink}`}
+        className={`flex size-9 items-center justify-center rounded-lg ${triggerInk}`}
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -130,21 +177,28 @@ function MobileMenu({ overlay }: { overlay: boolean }) {
         <Menu className="size-5" aria-hidden />
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 bg-card">
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+          className="fixed inset-0 z-50 bg-card text-foreground"
+        >
           <div className="container-page flex h-16 items-center justify-between">
             <Link
               href="/"
-              className={`flex items-center gap-2 font-display text-xl tracking-tight ${ink}`}
+              className="flex items-center gap-2 font-display text-xl tracking-tight text-foreground"
               onClick={() => setOpen(false)}
             >
               <RoofGlyph className="size-5" aria-hidden />
               {APP_NAME}
             </Link>
             <button
+              ref={closeRef}
               type="button"
-              className={`flex size-9 items-center justify-center rounded-lg ${ink}`}
+              className="flex size-9 items-center justify-center rounded-lg text-foreground"
               aria-label="Close menu"
-              onClick={() => setOpen(false)}
+              onClick={closeAndRestoreFocus}
             >
               <X className="size-5" aria-hidden />
             </button>
@@ -157,18 +211,22 @@ function MobileMenu({ overlay }: { overlay: boolean }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={ink}
+                className="text-foreground"
                 onClick={() => setOpen(false)}
               >
                 {link.label}
               </Link>
             ))}
-            <Link href="/auth/signin" className={ink} onClick={() => setOpen(false)}>
+            <Link
+              href="/admin/login"
+              className="text-foreground"
+              onClick={() => setOpen(false)}
+            >
               Sign in
             </Link>
             <Link
               href="/admin/listings/new"
-              className={ink}
+              className="text-foreground"
               onClick={() => setOpen(false)}
             >
               List your place
